@@ -203,6 +203,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 #stX[hidden]{display:none}
 .lvb{position:absolute;top:-13px;right:6px;font-size:11px;font-weight:800;background:#ffd166;color:#3a2600;border-radius:6px;padding:0 5px;line-height:16px;box-shadow:0 2px 4px #0005;z-index:1}
 .offer{display:grid;grid-template-columns:1fr 1fr;gap:10px}.offer .ri{font-weight:800;margin-bottom:4px}.offer .ri svg{width:34px;height:28px}
+.olist{display:grid;gap:4px;width:100%}.orow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+.onm{display:flex;align-items:center;gap:6px}.onm .face{width:28px;height:28px}.odice b{font-size:20px;color:#b03a1e}
 .slot{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);padding:4px 10px;text-align:start}
 .slot .face{width:38px;height:38px;flex:none}.slot b{display:block;font-size:15px}.slot small{font-size:13px;opacity:.75}
 .presets{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}.presets span{font-weight:800;font-size:13px;margin-right:2px}
@@ -742,7 +744,7 @@ function setupPick(pi){
   return bestOf(top,x=>{verts[x].owner=pi;const rest=vSettles(pi,true).filter(y=>y!==x);
     // opponents (3 picks in snake order) will likely take some of the best remaining spots
     const sc=rest.map(y=>scoreV2(y,pi)).sort((p,q)=>q-p);verts[x].owner=null;
-    const second=sc[Math.min(sc.length-1,pi===3?0:(3-pi)*2-1)]||0;
+    const pos=(pi-(G.first||0)+4)%4,second=sc[Math.min(sc.length-1,pos===3?0:(3-pos)*2-1)]||0;
     return scoreV2(x,pi)+.75*second+Math.random()*a.noise*.3});
 }
 function monoPick(pi){let best=null,bv=0;R.forEach(r=>{let e=0;P.forEach((q,j)=>{if(j===pi)return;const inc=income(j),tot=R.reduce((s,x)=>s+inc[x],0)||1;e+=cnt(q)*inc[r]/tot});if(e>bv){bv=e;best=r}});return{r:best,e:bv}}
@@ -853,8 +855,22 @@ async function cpuTurn(){
 }
 
 /* ---- game loop ---- */
+async function decideOrder(){
+  const human=!P[0].cpu,rolls=P.map(()=>null);let cand=[0,1,2,3],round=0,lines=[];
+  const r2=()=>{const a=1+rand(6),b=1+rand(6);return{a,b,n:a+b}};
+  const row=i=>{const r=rolls[i];return`<div class="orow"><span class="onm">${i?faceSVG(P[i].lv,'face'):`<i class="sw" style="background:${P[i].color}"></i>`}${P[i].name}</span><span class="odice">${r?`${r.a}＋${r.b}＝<b>${r.n}</b>`:'…'}</span></div>`};
+  if(human)await ask('順番決め：サイコロを振ろう',[{label:'<span style="margin:auto">サイコロを振る</span>',value:1}]);
+  while(cand.length>1){round++;cand.forEach(i=>rolls[i]=r2());SFX.dice();
+    const mx=Math.max(...cand.map(i=>rolls[i].n));const top=cand.filter(i=>rolls[i].n===mx);
+    lines.push(cand.map(i=>`${P[i].name}${rolls[i].n}`).join('・'));
+    if(human){await ask(top.length>1?`同点！ ${top.map(i=>P[i].name).join('と')}で振り直し`:`${P[top[0]].name}が先攻！`,[{label:`<div class="olist">${[0,1,2,3].map(row).join('')}<small class="note" style="text-align:center">タップして${top.length>1?'振り直す':'配置をはじめる'}</small></div>`,value:1}],false);}
+    cand=top;}
+  log(`順番決め（${lines.join(' ／ ')}）→ ${nm(cand[0])}から時計回り`);
+  return cand[0];
+}
 async function gameLoop(){
-  const order=[0,1,2,3,3,2,1,0];
+  G.first=await decideOrder();
+  const base=[0,1,2,3].map(k=>(G.first+k)%4),order=[...base,...[...base].reverse()];
   for(let k=0;k<8;k++){
     G.cur=order[k];G.round=k<4?1:2;render();
     const pi=G.cur;let v,e;
@@ -866,7 +882,7 @@ async function gameLoop(){
     if(P[pi].cpu){await sleep(300);e=bestOf(vRoads(pi,true),x=>{const E=edges[x],w=E.a===v?E.b:E.a;return Math.max(0,...verts[w].adj.filter(spotFree).map(y=>SM(pi)?scoreV2(y,pi):scoreV(y,pi)))+Math.random()*.2})}else e=await waitHuman('setupE');
     placeRoad(pi,e);log(`${nm(pi)}が開拓地と道を配置${got.length?'（'+got.join('・')+'を獲得）':''}`);render();
   }
-  G.phase='main';G.cur=0;G.lastV=null;log('配置完了。ゲーム開始！');
+  G.phase='main';G.cur=G.first||0;G.lastV=null;log('配置完了。ゲーム開始！');
   await mainLoop(false);
 }
 async function mainLoop(resume){
