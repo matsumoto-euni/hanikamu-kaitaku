@@ -505,11 +505,14 @@ const CHAR=[
   face:`<path d="M10 12Q4 4 8 0Q9 6 14 9Z M30 12Q36 4 32 0Q31 6 26 9Z" fill="#f2c230" stroke="#8a6410" stroke-width=".7"/><circle cx="20" cy="22" r="15" fill="#6b3fa0"/><path d="M8 18Q20 12 32 18" stroke="#4a2a75" stroke-width="2" fill="none"/><ellipse cx="14" cy="21" rx="3.6" ry="2.8" fill="#ffd84a"/><ellipse cx="26" cy="21" rx="3.6" ry="2.8" fill="#ffd84a"/><ellipse cx="14" cy="21" rx=".9" ry="2.6" fill="#1c1612"/><ellipse cx="26" cy="21" rx=".9" ry="2.6" fill="#1c1612"/><ellipse cx="20" cy="29" rx="8" ry="5.5" fill="#8f63c4"/><circle cx="17" cy="28" r="1" fill="#2a1840"/><circle cx="23" cy="28" r="1" fill="#2a1840"/><path d="M15 32l1.5 3l1.5-3M22 32l1.5 3l1.5-3" fill="#fff"/>`,
   lines:{steal:'献上、ご苦労',robbed:'ほう、この竜王から奪うか',city:'我が城がまた一つ',bonus:'当然であろう',accept:'よかろう、取引してやる',refuse:'釣り合わぬ',reach:'終わりの時だ',win:'島はすべて我のもの',lose:'…見事だ、人の子よ'}}
 ];
-const faceSVG=(lv,cls)=>lv?`<svg class="${cls||'face'}" viewBox="0 0 40 40" aria-hidden="true">${CHAR[lv-1].face}</svg>`:'';
+const VARF=['','hue-rotate(120deg) saturate(1.3)','hue-rotate(235deg) saturate(1.3)'];
+const faceSVG=(lv,cls,v)=>lv?`<svg class="${cls||'face'}" viewBox="0 0 40 40" aria-hidden="true"${v?` style="filter:${VARF[v]}"`:''}>${CHAR[lv-1].face}</svg>`:'';
+const pFace=(i,cls)=>faceSVG(P[i].lv,cls,P[i].var||0);
+const dupVar=lvs=>lvs.map((lv,k)=>lvs.slice(0,k).filter(x=>x===lv).length);
 const PRESET={easy:[1,2,3],normal:[4,5,6],hard:[7,8,9],max:[8,9,10]};
 function say(pi,key){try{const p=P&&P[pi];if(!p||!p.cpu||!p.lv)return;const t=CHAR[p.lv-1].lines[key];if(!t)return;
   let b=document.getElementById('bub'+pi);if(!b){b=document.createElement('div');b.id='bub'+pi;b.className='bub';document.body.appendChild(b)}
-  const r=chipR(pi);if(!r)return;b.innerHTML=`${faceSVG(p.lv)}<span>${t}</span>`;b.style.left=Math.min(innerWidth-12,Math.max(12,r.left+r.width/2))+'px';b.style.top=(r.bottom+8)+'px';
+  const r=chipR(pi);if(!r)return;b.innerHTML=`${pFace(pi)}<span>${t}</span>`;b.style.left=Math.min(innerWidth-12,Math.max(12,r.left+r.width/2))+'px';b.style.top=(r.bottom+8)+'px';
   b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),2800)}catch(e){}}
 
 if(!Array.isArray(CFG.opp)||CFG.opp.length!==3||CFG.opp.some(x=>!(x>=1&&x<=10)))CFG.opp=CFG.lv<=3?[1,2,3]:CFG.lv<=6?[4,5,6]:CFG.lv<=8?[7,8,9]:[8,9,10];
@@ -757,7 +760,7 @@ async function cpuTradePlayers(pi,t){
 function humanOffer(pi,gv,wv){
   if(window.__autoOffer)return Promise.resolve(window.__autoOffer(pi,gv,wv));
   return new Promise(res=>{const m=$('modal'),can=R.every(r=>P[0].res[r]>=(wv[r]||0)),desc=o=>R.filter(r=>o[r]).map(r=>`<span class="ri">${icon(r)}${RN[r]}×${o[r]}</span>`).join('');
-    m.innerHTML=`<div class="box"><div class="sp">${faceSVG(P[pi].lv,'pface')}<div><h3>${P[pi].name}からの交換提案</h3><p class="note">Lv${P[pi].lv}・${CHAR[P[pi].lv-1].kind}</p></div></div>
+    m.innerHTML=`<div class="box"><div class="sp">${pFace(pi,'pface')}<div><h3>${P[pi].name}からの交換提案</h3><p class="note">Lv${P[pi].lv}・${CHAR[P[pi].lv-1].kind}</p></div></div>
     <div class="offer"><div><p class="lab">あなたがもらう</p>${desc(gv)}</div><div><p class="lab">あなたが出す</p>${desc(wv)}</div></div>
     <button class="go" data-y ${can?'':'disabled'}>${can?'受ける':'その資源を持っていません'}</button><button class="close" data-n>断る</button></div>`;
     m.hidden=false;SFX.turn();m.onclick=e=>{const y=e.target.closest('[data-y]'),n=e.target.closest('[data-n]');if((y&&!y.disabled)||n){m.hidden=true;m.onclick=null;res(!!y)}}});
@@ -889,12 +892,12 @@ async function cpuTurn(){
 
 /* ---- game loop ---- */
 function startScreen(){
-  return ask(`<span class="stt">ハニカム開拓</span>`,[{label:`<div class="stw"><p class="note">島を開拓して10点を目指そう</p><div class="sopp">${[1,2,3].map(i=>`<div>${faceSVG(P[i].lv,'pface')}<b>${P[i].name}</b><small>Lv${P[i].lv}</small></div>`).join('')}</div><span class="stb">ゲームスタート</span></div>`,value:1}]);
+  return ask(`<span class="stt">ハニカム開拓</span>`,[{label:`<div class="stw"><p class="note">島を開拓して10点を目指そう</p><div class="sopp">${[1,2,3].map(i=>`<div>${pFace(i,'pface')}<b>${P[i].name}</b><small>Lv${P[i].lv}</small></div>`).join('')}</div><span class="stb">ゲームスタート</span></div>`,value:1}]);
 }
 async function decideOrder(){
   const human=!P[0].cpu,rolls=P.map(()=>null);let cand=[0,1,2,3],round=0,lines=[];
   const r2=()=>{const a=1+rand(6),b=1+rand(6);return{a,b,n:a+b}};
-  const row=i=>{const r=rolls[i];return`<div class="orow"><span class="onm">${i?faceSVG(P[i].lv,'face'):`<i class="sw" style="background:${P[i].color}"></i>`}${P[i].name}</span><span class="odice">${r?`${r.a}＋${r.b}＝<b>${r.n}</b>`:'…'}</span></div>`};
+  const row=i=>{const r=rolls[i];return`<div class="orow"><span class="onm">${i?pFace(i,'face'):`<i class="sw" style="background:${P[i].color}"></i>`}${P[i].name}</span><span class="odice">${r?`${r.a}＋${r.b}＝<b>${r.n}</b>`:'…'}</span></div>`};
   if(human)await ask('順番決め：サイコロを振ろう',[{label:'<span style="margin:auto">サイコロを振る</span>',value:1}]);
   while(cand.length>1){round++;cand.forEach(i=>rolls[i]=r2());SFX.dice();
     const mx=Math.max(...cand.map(i=>rolls[i].n));const top=cand.filter(i=>rolls[i].n===mx);
@@ -937,7 +940,7 @@ async function mainLoop(resume){
 }
 function newGame(){
   clearSave();GEN++;setTimeout(()=>{try{drawOpp()}catch(e){}},0);pend=null;humanDone=null;buildBoard();SEED=1+rand(1e6);if(window.__allcpu)drawStatic();else{$('sb').innerHTML='';$('board').classList.toggle('d3',CFG.view==='3d')}
-  P=PC.map(([n,c],i)=>({lv:i?CFG.opp[i-1]:CFG.lv,name:i?CHAR[CFG.opp[i-1]-1].name:n,color:c,cpu:i>0,res:{wood:0,brick:0,sheep:0,wheat:0,ore:0},dev:[],knights:0,roads:15,settles:5,cities:4}));
+  const DV=dupVar(CFG.opp);P=PC.map(([n,c],i)=>({lv:i?CFG.opp[i-1]:CFG.lv,var:i?DV[i-1]:0,name:i?CHAR[CFG.opp[i-1]-1].name+(DV[i-1]?['','B','C'][DV[i-1]]:''):n,color:c,cpu:i>0,res:{wood:0,brick:0,sheep:0,wheat:0,ore:0},dev:[],knights:0,roads:15,settles:5,cities:4}));
   G={played:[],phase:'setup',cur:0,turnNo:0,rolled:false,devPlayed:false,dice:null,lr:-1,la:-1,mode:null,free:0,lastV:null,round:1,
      robber:hexes.findIndex(h=>h.res==='desert'),
      deck:shuffle([...Array(14).fill('knight'),...Array(5).fill('vp'),'road','road','plenty','plenty','mono','mono'])};
@@ -1001,7 +1004,7 @@ function showWin(){
   clearSave();SFX.win();confetti(G.winner===0);
   const m=$('modal'),w=G.winner;
   const top=w===0?[1,2,3].sort((a,b)=>P[b].lv-P[a].lv)[0]:w,lk=w===0?'lose':'win';
-  m.innerHTML=`<div class="box"><h3>${w===0?'あなたの勝ち！':P[w].name+'の勝ち'}</h3><div class="wq">${faceSVG(P[top].lv,'wface')}<p><b>${P[top].name}</b>「${CHAR[P[top].lv-1].lines[lk]}」</p></div><div class="final">${P.map((p,i)=>`<div><i class="sw" style="background:${p.color}"></i>${p.name}<b>${vp(i,false)}点</b></div>`).join('')}</div><button class="go" data-act="new">もう一度遊ぶ</button><button class="close" data-act="x">盤面を見る</button></div>`;
+  m.innerHTML=`<div class="box"><h3>${w===0?'あなたの勝ち！':P[w].name+'の勝ち'}</h3><div class="wq">${pFace(top,'wface')}<p><b>${P[top].name}</b>「${CHAR[P[top].lv-1].lines[lk]}」</p></div><div class="final">${P.map((p,i)=>`<div><i class="sw" style="background:${p.color}"></i>${p.name}<b>${vp(i,false)}点</b></div>`).join('')}</div><button class="go" data-act="new">もう一度遊ぶ</button><button class="close" data-act="x">盤面を見る</button></div>`;
   m.hidden=false;m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.hidden=true;m.onclick=null;if(b.dataset.act==='new')newGame()};
 }
 
@@ -1156,7 +1159,7 @@ document.querySelectorAll('[data-cost]').forEach(el=>{el.innerHTML=costHTML(COST
 
 function render(){
   drawBoard();
-  $('pl').innerHTML=P.map((p,i)=>`<div class="pc ${G.cur===i&&G.phase!=='over'?'cur':''}${vpd[i]&&Date.now()-vpd[i].at<1800?(vpd[i].d>0?' vup':' vdn'):''}" style="--pc:${p.color}"><div class="pn">${i?faceSVG(p.lv,"face"):`<i class="sw" style="background:${p.color}"></i>`}<span class="pnm">${p.name}</span>${i?`<span class="lvb">Lv${p.lv}</span>`:""}${i?`<i class="sw sd" style="background:${p.color}"></i>`:""}</div><div class="pv" data-h="">${vp(i,i!==0)}<small>点</small>${vpd[i]&&Date.now()-vpd[i].at<1800?`<em class="vpb ${vpd[i].d>0?'up':'dn'}" style="animation-delay:-${Date.now()-vpd[i].at}ms">${vpd[i].d>0?'+':'−'}${Math.abs(vpd[i].d)}</em>`:''}<span class="bar"><i style="width:${Math.min(100,vp(i,i!==0)*10)}%;background:${p.color}"></i></span></div><div class="ps">手札${cnt(p)}・発展${p.dev.length}</div><div class="ps">騎士${p.knights}・道${roadLen(i)}</div><div class="mini"><span>手札<b>${cnt(p)}</b></span><span>発展<b>${p.dev.length}</b></span></div>${REVEAL&&i>0?`<div class="hand">${R.map(r=>`<span><i class="sw" style="background:${RC[r]}"></i>${p.res[r]}</span>`).join('')}</div>${p.dev.length?`<div class="ps dv">${p.dev.map(d=>DN[d.t]).join('・')}</div>`:''}`:''}${G.lastProd&&G.dice&&G.lastProd.key===G.turnNo+':'+G.dice.join()&&Object.keys(G.lastProd.g[i]||{}).length&&Date.now()-(G.lastProdAt||0)<4000?`<div class="gainb">${Object.entries(G.lastProd.g[i]).map(([r,k])=>`<span>${icon(r)}${k}</span>`).join('')}</div>`:''}<div class="tags">${G.lr===i?'<span>最長路</span>':''}${G.la===i?'<span>騎士王</span>':''}</div></div>`).join('');
+  $('pl').innerHTML=P.map((p,i)=>`<div class="pc ${G.cur===i&&G.phase!=='over'?'cur':''}${vpd[i]&&Date.now()-vpd[i].at<1800?(vpd[i].d>0?' vup':' vdn'):''}" style="--pc:${p.color}"><div class="pn">${i?pFace(i,"face"):`<i class="sw" style="background:${p.color}"></i>`}<span class="pnm">${p.name}</span>${i?`<span class="lvb">Lv${p.lv}</span>`:""}${i?`<i class="sw sd" style="background:${p.color}"></i>`:""}</div><div class="pv" data-h="">${vp(i,i!==0)}<small>点</small>${vpd[i]&&Date.now()-vpd[i].at<1800?`<em class="vpb ${vpd[i].d>0?'up':'dn'}" style="animation-delay:-${Date.now()-vpd[i].at}ms">${vpd[i].d>0?'+':'−'}${Math.abs(vpd[i].d)}</em>`:''}<span class="bar"><i style="width:${Math.min(100,vp(i,i!==0)*10)}%;background:${p.color}"></i></span></div><div class="ps">手札${cnt(p)}・発展${p.dev.length}</div><div class="ps">騎士${p.knights}・道${roadLen(i)}</div><div class="mini"><span>手札<b>${cnt(p)}</b></span><span>発展<b>${p.dev.length}</b></span></div>${REVEAL&&i>0?`<div class="hand">${R.map(r=>`<span><i class="sw" style="background:${RC[r]}"></i>${p.res[r]}</span>`).join('')}</div>${p.dev.length?`<div class="ps dv">${p.dev.map(d=>DN[d.t]).join('・')}</div>`:''}`:''}${G.lastProd&&G.dice&&G.lastProd.key===G.turnNo+':'+G.dice.join()&&Object.keys(G.lastProd.g[i]||{}).length&&Date.now()-(G.lastProdAt||0)<4000?`<div class="gainb">${Object.entries(G.lastProd.g[i]).map(([r,k])=>`<span>${icon(r)}${k}</span>`).join('')}</div>`:''}<div class="tags">${G.lr===i?'<span>最長路</span>':''}${G.la===i?'<span>騎士王</span>':''}</div></div>`).join('');
   const p=P[0],my=G.phase==='main'&&G.cur===0&&!pend&&G.mode!=='robber',r=G.rolled,fr=G.mode==='free';
   const now=Date.now();let up=false;
   if(prevRes&&prevP===P)R.forEach(x=>{const d=p.res[x]-prevRes[x];if(d){delta[x]={d,at:now};if(d>0)up=true}});
@@ -1192,7 +1195,7 @@ function render(){
     if(!G.dice){bd.hidden=true;bd.dataset.k=''}
     else if(bd.dataset.k!==key){bd.dataset.k=key;bd.hidden=false;
       const pr=G.lastProd&&G.lastProd.key===key?G.lastProd:null;
-      const rows=tot===7?`<div class="prow seven">盗賊が出た！</div>`:pr?P.map((q,i)=>{const x=pr.g[i]||{};const ks=Object.keys(x);return ks.length?`<div class="prow">${i?faceSVG(q.lv,'face'):`<i class="sw" style="background:${q.color}"></i>`}<b>${q.name}</b>${ks.map(r=>`<span class="pr">${icon(r)}×${x[r]}</span>`).join('')}</div>`:''}).join('')||`<div class="prow none">誰にも資源は出ませんでした</div>`:'';
+      const rows=tot===7?`<div class="prow seven">盗賊が出た！</div>`:pr?P.map((q,i)=>{const x=pr.g[i]||{};const ks=Object.keys(x);return ks.length?`<div class="prow">${i?pFace(i,'face'):`<i class="sw" style="background:${q.color}"></i>`}<b>${q.name}</b>${ks.map(r=>`<span class="pr">${icon(r)}×${x[r]}</span>`).join('')}</div>`:''}).join('')||`<div class="prow none">誰にも資源は出ませんでした</div>`:'';
       bd.innerHTML=`<div class="cd">${G.dice.map((d,i)=>dieHTML(d,i)).join('')}</div><span class="bdn${tot===7?' seven':''}">${tot}</span><small>${P[G.cur]?P[G.cur].name:''}の出目</small><div class="prows">${rows}</div>`;
       bd.classList.remove('corner','roll');void bd.offsetWidth;bd.classList.add('roll');
       const hold=pr&&pr.g.some(x=>Object.keys(x).length)?2600:1700;clearTimeout(bd._t);bd._t=setTimeout(()=>bd.classList.add('corner'),hold);}}}
@@ -1221,7 +1224,7 @@ function save(){
 function clearSave(){try{localStorage.removeItem('hx-save')}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem('hx-save')||'null');return d&&d.v===1&&d.G&&d.G.phase==='main'?d:null}catch(e){return null}}
 function resumeGame(d,hold){
-  GEN++;pend=null;humanDone=null;({hexes,verts,edges,ports,P,SEED}=d);P.forEach(p=>{if(!p.lv)p.lv=CFG.lv});G=d.G;G.played=G.played||[];logs=d.logs||[];G.mode=null;diceKey='';
+  GEN++;pend=null;humanDone=null;({hexes,verts,edges,ports,P,SEED}=d);P.forEach(p=>{if(!p.lv)p.lv=CFG.lv});if(P.some((p,i)=>i&&p.var===undefined)){const dv=dupVar(P.slice(1).map(p=>p.lv));P.forEach((p,i)=>{if(i&&p.var===undefined){p.var=dv[i-1];if(dv[i-1]&&!/[BC]$/.test(p.name))p.name+=['','B','C'][dv[i-1]]}})}G=d.G;G.played=G.played||[];logs=d.logs||[];G.mode=null;diceKey='';
   drawStatic();log('前回の続きから再開しました');render();if(!hold)mainLoop(true).catch(e=>{});
 }
 let flying=0;
@@ -1307,7 +1310,7 @@ $('bRoll').onclick=async()=>{if(G.rolled||G.cur!==0||G.phase!=='main')return;try
 $('bDev').onclick=()=>{if(!myTurn())return;const w=why('dev');if(w)return notice(w);buyDev(0);SFX.build();revealCard(P[0].dev[P[0].dev.length-1].t);checkWin();render();save()};
 const setReveal=v=>{REVEAL=v;$('revealChk').checked=v;try{localStorage.setItem('hx-reveal',v?'1':'0')}catch(x){}render()};
 $('revealChk').checked=REVEAL;$('revealChk').onchange=e=>setReveal(e.target.checked);
-const drawOpp=()=>{$('oppSlots').innerHTML=CFG.opp.map((lv,k)=>`<button class="slot" data-k="${k}"><i class="sw" style="background:${PC[k+1][1]}"></i>${faceSVG(lv,'face')}<span><b>${CHAR[lv-1].name}</b><small>Lv${lv}・${CHAR[lv-1].kind}</small></span></button>`).join('');
+const drawOpp=()=>{const DV=dupVar(CFG.opp);$('oppSlots').innerHTML=CFG.opp.map((lv,k)=>`<button class="slot" data-k="${k}"><i class="sw" style="background:${PC[k+1][1]}"></i>${faceSVG(lv,'face',DV[k])}<span><b>${CHAR[lv-1].name}${DV[k]?['','B','C'][DV[k]]:''}</b><small>Lv${lv}・${CHAR[lv-1].kind}</small></span></button>`).join('');
   const diff=P&&G&&G.phase!=='over'&&CFG.opp.some((lv,k)=>P[k+1].lv!==lv);$('oppNote').textContent=diff?'次の「新しいゲーム」から反映されます':'';};
 $('oppSlots').onclick=async e=>{const b=e.target.closest('.slot');if(!b)return;const k=+b.dataset.k;
   const v=await ask(`${['青','橙','白'][k]}の席の相手を選ぶ`,CHAR.map((c,i)=>({label:`<span class="pick">${faceSVG(i+1,'pface')}<span><b>Lv${i+1} ${c.name}</b><small>${c.kind}・${c.desc}</small></span></span>`,value:i+1})),true);
@@ -1324,7 +1327,7 @@ function showPlayer(i){
   const prod={};verts.forEach(V=>{if(V.owner!==i)return;V.hexes.forEach(h=>{const H=hexes[h];if(H.res!=='desert')prod[H.res]=(prod[H.res]||0)+pips(H.num)*(V.city?2:1)})});
   const hidden=!me&&!REVEAL;const used=(G.played||[]).filter(e=>e.pi===i);
   const row=(k,v)=>`<div class="sr"><span>${k}</span><b>${v}</b></div>`;
-  const body=`<div class="sp">${me?`<span class="sw big" style="background:${p.color}"></span>`:faceSVG(p.lv,'pface')}<div><h3>${p.name}${me?'':`<small> Lv${p.lv}・${CHAR[p.lv-1].kind}</small>`}</h3>${me?'':`<p class="note">${CHAR[p.lv-1].desc}</p>`}</div></div>
+  const body=`<div class="sp">${me?`<span class="sw big" style="background:${p.color}"></span>`:pFace(i,'pface')}<div><h3>${p.name}${me?'':`<small> Lv${p.lv}・${CHAR[p.lv-1].kind}</small>`}</h3>${me?'':`<p class="note">${CHAR[p.lv-1].desc}</p>`}</div></div>
   <div class="sgrid">${row('点数',`${vp(i,!me)}点${!me&&p.dev.length?'＋?':''}`)}${row('手札',cnt(p)+'枚')}${row('発展カード（未使用）',p.dev.length+'枚')}${row('使った騎士',p.knights+'枚'+(G.la===i?'（最大騎士力）':''))}${row('つながった道',L[i]+'本'+(G.lr===i?'（最長交易路）':''))}${row('建物',`開拓地${st}・都市${ct}・道${rd}`)}${row('残りの駒',`開拓地${p.settles}・都市${p.cities}・道${p.roads}`)}${row('港',prt.length?prt.join('・'):'なし')}</div>
   <p class="lab">資源の産出力（サイコロ36回あたりの期待枚数）</p><div class="prod">${R.map(r=>`<span class="ri">${icon(r)}<b>${prod[r]||0}</b></span>`).join('')}</div>
   <p class="lab">手札の中身</p>${hidden?`<p class="note">非公開です（設定の「CPUの手札を見せる」で表示できます）</p>`:`<div class="prod">${R.map(r=>`<span class="ri">${icon(r)}<b>${p.res[r]}</b></span>`).join('')}</div>${p.dev.length?`<p class="note">発展カード：${p.dev.map(d=>DN[d.t]).join('・')}</p>`:''}`}
