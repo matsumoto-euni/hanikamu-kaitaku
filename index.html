@@ -216,6 +216,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 .gainb span{display:flex;align-items:center;gap:1px;background:#2f8f4e;color:#fff;font-weight:800;font-size:12px;border-radius:8px;padding:1px 4px 1px 2px;box-shadow:0 2px 6px #0006}.gainb svg{width:20px;height:16px;background:#fffaf0;border-radius:4px}
 @keyframes popin2{from{transform:translateY(-8px) scale(.6);opacity:0}to{transform:none;opacity:1}}
 .ordb{position:absolute;top:-13px;left:6px;font-size:11px;font-weight:800;background:#fff;color:#3a2600;border-radius:6px;padding:0 5px;line-height:16px;box-shadow:0 2px 4px #0005;z-index:1}
+.ordl{display:grid;gap:8px;width:100%;text-align:start}
+.ordi{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-left:8px solid var(--pc);border-radius:14px;padding:6px 12px;color:var(--ink);animation:ordin .5s both cubic-bezier(.3,1.4,.5,1)}
+.ordi .onb{font-size:30px;font-weight:900;width:30px;text-align:center;color:#b35a1f;flex:none}
+.ordi .pface{width:46px;height:46px;flex:none}.ordi .sw.big{width:30px;height:30px;margin:8px;flex:none}
+.ordi>span{flex:1;min-width:0}.ordi span b{font-size:18px;display:block;white-space:nowrap}.ordi small{display:block;font-size:12px;opacity:.7;font-weight:700}
+@keyframes ordin{from{opacity:0;transform:translateX(-30px) scale(.9)}to{opacity:1;transform:none}}
 .onum{display:inline-block;min-width:2.6em;font-size:13px;color:#b35a1f}
 .lvb{position:absolute;top:-13px;right:6px;font-size:11px;font-weight:800;background:#ffd166;color:#3a2600;border-radius:6px;padding:0 5px;line-height:16px;box-shadow:0 2px 4px #0005;z-index:1}
 .offer{display:grid;grid-template-columns:1fr 1fr;gap:10px}.offer .ri{font-weight:800;margin-bottom:4px}.offer .ri svg{width:34px;height:28px}
@@ -1016,9 +1022,13 @@ async function decideOrder(){
   while(cand.length>1){round++;cand.forEach(i=>rolls[i]=r2());SFX.dice();
     const mx=Math.max(...cand.map(i=>rolls[i].n));const top=cand.filter(i=>rolls[i].n===mx);
     lines.push(cand.map(i=>`${P[i].name}${rolls[i].n}`).join('・'));
-    if(human&&NET){const m=$('modal');m.innerHTML=`<div class="box"><h3>${top.length>1?`同点！ ${top.map(i=>P[i].name).join('と')}で振り直し`:`${P[top[0]].name}が先攻！`}</h3><div class="olist">${(top.length>1?[0,1,2,3]:[0,1,2,3].map(k=>(top[0]+k)%4)).map((i,k)=>top.length>1?row(i):row(i).replace('<span class="onm">',`<span class="onm"><b class="onum">${k+1}番</b>`)).join('')}</div></div>`;m.hidden=false;m.onclick=null;await sleep(2300);m.hidden=true}
-    else if(human){await ask(top.length>1?`同点！ ${top.map(i=>P[i].name).join('と')}で振り直し`:`${P[top[0]].name}が先攻！`,[{label:`<div class="olist">${(top.length>1?[0,1,2,3]:[0,1,2,3].map(k=>(top[0]+k)%4)).map((i,k)=>top.length>1?row(i):row(i).replace('<span class="onm">',`<span class="onm"><b class="onum">${k+1}番</b>`)).join('')}<small class="note" style="text-align:center">タップして${top.length>1?'振り直す':'配置をはじめる'}</small></div>`,value:1}],false);}
+    const tie=top.length>1,ttl=tie?`同点！ ${top.map(i=>P[i].name).join('と')}で振り直し`:`${P[top[0]].name}が先攻！`,rowsH=`<div class="olist">${[0,1,2,3].map(row).join('')}</div>`;
+    if(human){if(tie&&!NET)await ask(ttl,[{label:rowsH+`<small class="note" style="text-align:center">タップして振り直す</small>`,value:1}],false);
+      else{const m=$('modal');m.innerHTML=`<div class="box"><h3>${ttl}</h3>${rowsH}</div>`;m.hidden=false;m.onclick=null;await sleep(tie?2300:1700)}}
     cand=top;}
+  if(human){const f=cand[0],oh=`<div class="ordl">${[0,1,2,3].map(k=>{const i=(f+k)%4;return`<div class="ordi" style="--pc:${P[i].color};animation-delay:${k*.18}s"><b class="onb">${k+1}</b>${P[i].cpu?pFace(i,'pface'):`<i class="sw big" style="background:${P[i].color}"></i>`}<span><b>${esc(P[i].name)}${NET&&i===ME?'（あなた）':''}</b><small>${k===0?'先攻・':''}${P[i].cpu?`Lv${P[i].lv}・${CHAR[P[i].lv-1].kind}`:'プレイヤー'}</small></span></div>`}).join('')}</div>`;
+    if(NET){const m=$('modal');m.innerHTML=`<div class="box"><h3>順番が決まりました</h3>${oh}</div>`;m.hidden=false;m.onclick=null;await sleep(3400);m.hidden=true}
+    else{$('modal').hidden=true;await ask('順番が決まりました',[{label:`<div style="display:grid;gap:8px;width:100%">${oh}<small class="note" style="text-align:center;display:block">タップして配置をはじめる</small></div>`,value:1}],false)}}
   log(`順番決め（${lines.join(' ／ ')}）→ ${nm(cand[0])}から時計回り`);
   return cand[0];
 }
