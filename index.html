@@ -98,12 +98,23 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 .f1{transform:translateZ(calc(var(--s)/2))}.f2{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.f3{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.f4{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}.f5{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}.f6{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
 #dice.roll .cb{animation:tumble 1s cubic-bezier(.15,.7,.3,1) var(--d) both}
 @keyframes tumble{0%{transform:translate3d(-70px,-40px,60px) rotateX(calc(var(--rx) + 900deg)) rotateY(calc(var(--ry) - 720deg))}70%{transform:translate3d(3px,0,0) rotateX(-16deg) rotateY(20deg) rotateX(calc(var(--rx) + 10deg)) rotateY(var(--ry))}100%{transform:rotateX(-16deg) rotateY(20deg) rotateX(var(--rx)) rotateY(var(--ry))}}
-#bd{width:100%;height:auto;display:block;user-select:none}
+#bd{width:100%;height:auto;display:block;user-select:none;aspect-ratio:516/496}
 .board{position:relative}
-#bdice{position:absolute;left:8px;top:6px;z-index:2;display:flex;flex-direction:column;align-items:center;background:#1c1612d9;border:2px solid #ffd166;border-radius:14px;padding:2px 10px 4px;pointer-events:none;color:#fff;box-shadow:0 6px 14px #0007}
+#bdice{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;background:#1c1612e8;border:2px solid #ffd166;border-radius:18px;padding:12px 18px 12px;pointer-events:none;color:#fff;box-shadow:0 12px 30px #000a;transition:left .45s ease,top .45s ease,transform .45s ease,padding .45s ease;min-width:170px;max-width:92%}
 #bdice[hidden]{display:none}
-@media(max-height:760px){#bdice{left:2px;top:0;padding:0 8px 2px}#bdice .bdn{font-size:24px!important}#bdice small{font-size:10px!important}}
-#bdice .bdn{font-size:30px;font-weight:800;line-height:1.05;color:#ffd166}#bdice .bdn.seven{color:#ff8a7a}#bdice small{font-size:11px;font-weight:800;opacity:.9;white-space:nowrap}
+#bdice .cd{display:flex;gap:16px;margin-bottom:4px}#bdice .cube3{--s:54px}
+#bdice.roll .cb{animation:tumble 1s cubic-bezier(.15,.7,.3,1) var(--d) both}
+#bdice .bdn{font-size:40px;font-weight:800;line-height:1.05;color:#ffd166}#bdice .bdn.seven{color:#ff8a7a}
+#bdice small{font-size:12px;font-weight:800;opacity:.9;white-space:nowrap}
+#bdice .prows{display:grid;gap:4px;margin-top:6px;width:100%}
+#bdice .prow{display:flex;align-items:center;gap:6px;background:#ffffff14;border-radius:10px;padding:3px 8px;font-size:14px;white-space:nowrap;opacity:0;animation:prin .35s ease .9s forwards}
+#bdice .prow:nth-child(2){animation-delay:1s}#bdice .prow:nth-child(3){animation-delay:1.1s}#bdice .prow:nth-child(4){animation-delay:1.2s}
+#bdice .prow .face{width:24px;height:24px}#bdice .prow b{margin-right:4px}
+#bdice .pr{display:flex;align-items:center;gap:1px;font-weight:800;color:#ffd166}#bdice .pr svg{width:28px;height:23px;background:#fffaf0;border-radius:5px}
+#bdice .prow.seven{color:#ff8a7a;font-weight:800;justify-content:center}#bdice .prow.none{opacity:.8;justify-content:center;font-size:13px}
+@keyframes prin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#bdice.corner{left:6px;top:4px;transform:none;padding:2px 10px 4px;min-width:0}
+#bdice.corner .cd,#bdice.corner .prows{display:none}#bdice.corner .bdn{font-size:26px}#bdice.corner small{font-size:10.5px}
 #banner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.8);background:#1c1612e6;color:#fff;font-weight:800;font-size:clamp(22px,6vw,34px);padding:10px 26px;border-radius:16px;border:2px solid #ffd166;opacity:0;pointer-events:none;white-space:nowrap;z-index:2}
 #banner.show{animation:ban 1.5s ease forwards}
 @keyframes ban{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
@@ -201,8 +212,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 .prod{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.prod .ri{flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 2px;align-items:center}.prod .ri svg{width:30px;height:25px;border:0;background:none}.prod b{font-size:16px}
 #stX{margin-left:auto;flex:none;background:#fff;color:var(--ink);font-weight:800;padding:0 14px;min-height:40px;border:2px solid #ffd166}
 #stX[hidden]{display:none}
+.gainb{position:absolute;left:4px;right:4px;bottom:-14px;display:flex;justify-content:center;gap:3px;z-index:3;animation:popin2 .5s cubic-bezier(.3,1.6,.5,1) both}
+.gainb span{display:flex;align-items:center;gap:1px;background:#2f8f4e;color:#fff;font-weight:800;font-size:12px;border-radius:8px;padding:1px 4px 1px 2px;box-shadow:0 2px 6px #0006}.gainb svg{width:20px;height:16px;background:#fffaf0;border-radius:4px}
+@keyframes popin2{from{transform:translateY(-8px) scale(.6);opacity:0}to{transform:none;opacity:1}}
 .lvb{position:absolute;top:-13px;right:6px;font-size:11px;font-weight:800;background:#ffd166;color:#3a2600;border-radius:6px;padding:0 5px;line-height:16px;box-shadow:0 2px 4px #0005;z-index:1}
 .offer{display:grid;grid-template-columns:1fr 1fr;gap:10px}.offer .ri{font-weight:800;margin-bottom:4px}.offer .ri svg{width:34px;height:28px}
+.stt{display:block;text-align:center;font-size:32px}
+.stw{display:grid;gap:10px;width:100%;text-align:center}.sopp{display:flex;justify-content:center;gap:14px}.sopp div{display:grid;justify-items:center;gap:2px}.sopp small{font-size:12px;opacity:.7}
+.stb{display:block;background:var(--coral);color:#fff;border-radius:12px;padding:12px;font-size:20px;font-weight:800}
 .olist{display:grid;gap:4px;width:100%}.orow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
 .onm{display:flex;align-items:center;gap:6px}.onm .face{width:28px;height:28px}.odice b{font-size:20px;color:#b03a1e}
 .slot{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);padding:4px 10px;text-align:start}
@@ -364,6 +381,21 @@ details ul{padding-left:18px;margin:6px 0 0}
   .more.open{transform:none}
   .sheethead{display:flex;position:sticky;top:0;background:var(--sand);justify-content:space-between;align-items:center;padding:10px 0;z-index:1;border-bottom:1px solid var(--line)}
   .sheethead button{background:var(--ink);color:#fff;padding:0 16px;font-weight:800}
+}
+@media(min-width:880px) and (min-height:561px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  .wrap{max-width:1700px;height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr) clamp(340px,30vw,440px);grid-template-rows:auto minmax(0,1fr);gap:8px 18px;padding:10px 18px;align-items:stretch}
+  header{grid-column:1;grid-row:1}
+  h1{font-size:clamp(26px,2.6vw,38px)}
+  .play{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:8px;min-height:0}
+  .board{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .stage{height:100%;align-items:center}
+  #bd,.board.d3 #bd{height:auto;width:min(100%,calc((100dvh - 290px) * 1.04))}
+  .side{grid-column:2;grid-row:1/3;position:static!important;min-height:0;height:calc(100dvh - 20px);display:flex!important;flex-direction:column;gap:10px;overflow:hidden}
+  .dock{flex:none;display:grid;gap:10px}
+  .more{flex:1;min-height:0;overflow:auto;display:grid;gap:14px;align-content:start;padding-right:4px}
+  .acts .mob{display:none!important}
+  .acts{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:879px) and (max-height:760px) and (orientation:portrait){
   header{display:none}
@@ -589,6 +621,7 @@ function produce(n,pi){
     who.forEach(i=>{if(g[i][r])P[i].res[r]+=g[i][r];else delete g[i][r]})});
   setTimeout(()=>{let k=0;g.forEach((x,i)=>Object.keys(x).forEach(r=>{for(let j=0;j<Math.min(3,x[r]);j++)fly(src[i][r],i,r,(k++)*110)}))},350);
   G.flash={at:Date.now(),h:ids(hexes).filter(h=>hexes[h].num===n&&h!==G.robber)};setTimeout(()=>{if(G.flash&&Date.now()-G.flash.at>=1800){G.flash=null;drawBoard()}},1850);
+  G.lastProdAt=Date.now();setTimeout(()=>{try{render()}catch(e){}},4100);G.lastProd={key:G.turnNo+':'+(G.dice||[]).join(),g:g.map(x=>({...x})),short};
   const parts=g.map((x,i)=>Object.keys(x).length?`${nm(i)} ${Object.entries(x).map(([r,k])=>RN[r]+'+'+k).join(' ')}`:'').filter(Boolean);
   {const mine=h=>hexes[h].verts.some(v=>verts[v].owner===0);
    const hitH=ids(hexes).filter(h=>hexes[h].num===n&&h!==G.robber&&mine(h)),blk=ids(hexes).filter(h=>hexes[h].num===n&&h===G.robber&&mine(h));
@@ -855,6 +888,9 @@ async function cpuTurn(){
 }
 
 /* ---- game loop ---- */
+function startScreen(){
+  return ask(`<span class="stt">ハニカム開拓</span>`,[{label:`<div class="stw"><p class="note">島を開拓して10点を目指そう</p><div class="sopp">${[1,2,3].map(i=>`<div>${faceSVG(P[i].lv,'pface')}<b>${P[i].name}</b><small>Lv${P[i].lv}</small></div>`).join('')}</div><span class="stb">ゲームスタート</span></div>`,value:1}]);
+}
 async function decideOrder(){
   const human=!P[0].cpu,rolls=P.map(()=>null);let cand=[0,1,2,3],round=0,lines=[];
   const r2=()=>{const a=1+rand(6),b=1+rand(6);return{a,b,n:a+b}};
@@ -869,6 +905,7 @@ async function decideOrder(){
   return cand[0];
 }
 async function gameLoop(){
+  if(!P[0].cpu){await startScreen();drawStatic();await sleep(1500)}
   G.first=await decideOrder();
   const base=[0,1,2,3].map(k=>(G.first+k)%4),order=[...base,...[...base].reverse()];
   for(let k=0;k<8;k++){
@@ -899,7 +936,7 @@ async function mainLoop(resume){
   }
 }
 function newGame(){
-  clearSave();GEN++;setTimeout(()=>{try{drawOpp()}catch(e){}},0);pend=null;humanDone=null;buildBoard();SEED=1+rand(1e6);drawStatic();
+  clearSave();GEN++;setTimeout(()=>{try{drawOpp()}catch(e){}},0);pend=null;humanDone=null;buildBoard();SEED=1+rand(1e6);if(window.__allcpu)drawStatic();else{$('sb').innerHTML='';$('board').classList.toggle('d3',CFG.view==='3d')}
   P=PC.map(([n,c],i)=>({lv:i?CFG.opp[i-1]:CFG.lv,name:i?CHAR[CFG.opp[i-1]-1].name:n,color:c,cpu:i>0,res:{wood:0,brick:0,sheep:0,wheat:0,ore:0},dev:[],knights:0,roads:15,settles:5,cities:4}));
   G={played:[],phase:'setup',cur:0,turnNo:0,rolled:false,devPlayed:false,dice:null,lr:-1,la:-1,mode:null,free:0,lastV:null,round:1,
      robber:hexes.findIndex(h=>h.res==='desert'),
@@ -1119,7 +1156,7 @@ document.querySelectorAll('[data-cost]').forEach(el=>{el.innerHTML=costHTML(COST
 
 function render(){
   drawBoard();
-  $('pl').innerHTML=P.map((p,i)=>`<div class="pc ${G.cur===i&&G.phase!=='over'?'cur':''}${vpd[i]&&Date.now()-vpd[i].at<1800?(vpd[i].d>0?' vup':' vdn'):''}" style="--pc:${p.color}"><div class="pn">${i?faceSVG(p.lv,"face"):`<i class="sw" style="background:${p.color}"></i>`}<span class="pnm">${p.name}</span>${i?`<span class="lvb">Lv${p.lv}</span>`:""}${i?`<i class="sw sd" style="background:${p.color}"></i>`:""}</div><div class="pv" data-h="">${vp(i,i!==0)}<small>点</small>${vpd[i]&&Date.now()-vpd[i].at<1800?`<em class="vpb ${vpd[i].d>0?'up':'dn'}" style="animation-delay:-${Date.now()-vpd[i].at}ms">${vpd[i].d>0?'+':'−'}${Math.abs(vpd[i].d)}</em>`:''}<span class="bar"><i style="width:${Math.min(100,vp(i,i!==0)*10)}%;background:${p.color}"></i></span></div><div class="ps">手札${cnt(p)}・発展${p.dev.length}</div><div class="ps">騎士${p.knights}・道${roadLen(i)}</div><div class="mini"><span>手札<b>${cnt(p)}</b></span><span>発展<b>${p.dev.length}</b></span></div>${REVEAL&&i>0?`<div class="hand">${R.map(r=>`<span><i class="sw" style="background:${RC[r]}"></i>${p.res[r]}</span>`).join('')}</div>${p.dev.length?`<div class="ps dv">${p.dev.map(d=>DN[d.t]).join('・')}</div>`:''}`:''}<div class="tags">${G.lr===i?'<span>最長路</span>':''}${G.la===i?'<span>騎士王</span>':''}</div></div>`).join('');
+  $('pl').innerHTML=P.map((p,i)=>`<div class="pc ${G.cur===i&&G.phase!=='over'?'cur':''}${vpd[i]&&Date.now()-vpd[i].at<1800?(vpd[i].d>0?' vup':' vdn'):''}" style="--pc:${p.color}"><div class="pn">${i?faceSVG(p.lv,"face"):`<i class="sw" style="background:${p.color}"></i>`}<span class="pnm">${p.name}</span>${i?`<span class="lvb">Lv${p.lv}</span>`:""}${i?`<i class="sw sd" style="background:${p.color}"></i>`:""}</div><div class="pv" data-h="">${vp(i,i!==0)}<small>点</small>${vpd[i]&&Date.now()-vpd[i].at<1800?`<em class="vpb ${vpd[i].d>0?'up':'dn'}" style="animation-delay:-${Date.now()-vpd[i].at}ms">${vpd[i].d>0?'+':'−'}${Math.abs(vpd[i].d)}</em>`:''}<span class="bar"><i style="width:${Math.min(100,vp(i,i!==0)*10)}%;background:${p.color}"></i></span></div><div class="ps">手札${cnt(p)}・発展${p.dev.length}</div><div class="ps">騎士${p.knights}・道${roadLen(i)}</div><div class="mini"><span>手札<b>${cnt(p)}</b></span><span>発展<b>${p.dev.length}</b></span></div>${REVEAL&&i>0?`<div class="hand">${R.map(r=>`<span><i class="sw" style="background:${RC[r]}"></i>${p.res[r]}</span>`).join('')}</div>${p.dev.length?`<div class="ps dv">${p.dev.map(d=>DN[d.t]).join('・')}</div>`:''}`:''}${G.lastProd&&G.dice&&G.lastProd.key===G.turnNo+':'+G.dice.join()&&Object.keys(G.lastProd.g[i]||{}).length&&Date.now()-(G.lastProdAt||0)<4000?`<div class="gainb">${Object.entries(G.lastProd.g[i]).map(([r,k])=>`<span>${icon(r)}${k}</span>`).join('')}</div>`:''}<div class="tags">${G.lr===i?'<span>最長路</span>':''}${G.la===i?'<span>騎士王</span>':''}</div></div>`).join('');
   const p=P[0],my=G.phase==='main'&&G.cur===0&&!pend&&G.mode!=='robber',r=G.rolled,fr=G.mode==='free';
   const now=Date.now();let up=false;
   if(prevRes&&prevP===P)R.forEach(x=>{const d=p.res[x]-prevRes[x];if(d){delta[x]={d,at:now};if(d>0)up=true}});
@@ -1151,7 +1188,14 @@ function render(){
   const nt=G.note&&Date.now()-G.note.at<4000&&G.cur===0&&G.phase==='main';if(nt)s=G.note.m;
   $('st').textContent=s;
   {const myT=G.phase==='main'&&G.cur===0;const cx=myT&&((['road','settle','city'].includes(G.mode)&&!pend)||(pend&&pend.kind==='robber'&&G.cancelable==='knight')||(G.mode==='free'&&G.free===2&&G.freeCard));$('stX').hidden=!cx;}$('st').parentNode.classList.toggle('warn',!!nt);
-  {const bd=$('bdice');if(bd){const tot=G.dice?G.dice[0]+G.dice[1]:0;bd.innerHTML=G.dice?`<span class="bdn${tot===7?' seven':''}">${tot}</span><small>${P[G.cur]?P[G.cur].name:''}の出目</small>`:'';bd.hidden=!G.dice}}
+  {const bd=$('bdice');if(bd){const tot=G.dice?G.dice[0]+G.dice[1]:0,key=G.dice?G.turnNo+':'+G.dice.join():'';
+    if(!G.dice){bd.hidden=true;bd.dataset.k=''}
+    else if(bd.dataset.k!==key){bd.dataset.k=key;bd.hidden=false;
+      const pr=G.lastProd&&G.lastProd.key===key?G.lastProd:null;
+      const rows=tot===7?`<div class="prow seven">盗賊が出た！</div>`:pr?P.map((q,i)=>{const x=pr.g[i]||{};const ks=Object.keys(x);return ks.length?`<div class="prow">${i?faceSVG(q.lv,'face'):`<i class="sw" style="background:${q.color}"></i>`}<b>${q.name}</b>${ks.map(r=>`<span class="pr">${icon(r)}×${x[r]}</span>`).join('')}</div>`:''}).join('')||`<div class="prow none">誰にも資源は出ませんでした</div>`:'';
+      bd.innerHTML=`<div class="cd">${G.dice.map((d,i)=>dieHTML(d,i)).join('')}</div><span class="bdn${tot===7?' seven':''}">${tot}</span><small>${P[G.cur]?P[G.cur].name:''}の出目</small><div class="prows">${rows}</div>`;
+      bd.classList.remove('corner','roll');void bd.offsetWidth;bd.classList.add('roll');
+      const hold=pr&&pr.g.some(x=>Object.keys(x).length)?2600:1700;clearTimeout(bd._t);bd._t=setTimeout(()=>bd.classList.add('corner'),hold);}}}
   const dk=G.dice?G.turnNo+':'+G.dice.join():'';if(dk!==diceKey){diceKey=dk;$('dice').innerHTML=G.dice?G.dice.map((d,i)=>dieHTML(d,i)).join('')+`<b class="${G.dice[0]+G.dice[1]===7?'seven':''}">${G.dice[0]+G.dice[1]}</b>`:'';$('dice').classList.remove('roll');void $('dice').offsetWidth;if(G.dice)$('dice').classList.add('roll')}
   $('log').innerHTML=logs.map(l=>`<li>${l}</li>`).join('');
   fx();
