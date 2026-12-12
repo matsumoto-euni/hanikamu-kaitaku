@@ -180,7 +180,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 #dice b{font-size:24px;margin-left:4px;color:#ffd166}
 </style>
 <div class="wrap">
-<header><h1>ハニカム開拓<small>CPU 3人と島を開拓する、10点先取のボードゲーム</small></h1><button id="new">新しいゲーム</button></header>
+<header><h1>ハニカム開拓<small>島を開拓する、10点先取のボードゲーム</small></h1><button id="new">メニュー</button></header>
 <main class="play">
 <div id="pl"></div>
 <div class="board" id="board"><div id="banner" aria-live="polite"></div><div id="bdice" aria-live="polite"></div><div id="pop" aria-live="polite"></div><div class="stage"><svg id="bd" viewBox="-258 -248 516 496" role="img" aria-label="ゲーム盤"><g id="sb"></g><g id="dy"></g><g id="rob" pointer-events="none"><g id="robi"></g></g></svg></div></div>
@@ -231,7 +231,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 .opts{max-height:65vh;overflow:auto}
 .pn .face{width:22px;height:22px;flex:none;margin:-3px 0}.pn .sd{display:none}
 .pc{border-bottom:4px solid var(--pc,transparent)!important}.pnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bub{position:fixed;z-index:8;transform:translate(-50%,6px) scale(.8);opacity:0;pointer-events:none;display:flex;align-items:center;gap:6px;max-width:min(260px,70vw);background:#fffdf6;color:var(--ink);border:2px solid #b89a63;border-radius:14px;padding:6px 10px 6px 6px;font-size:14px;font-weight:800;box-shadow:0 8px 20px #0006;transition:opacity .25s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.bub{position:fixed;z-index:8;width:max-content;transform:translate(-50%,6px) scale(.8);opacity:0;pointer-events:none;display:flex;align-items:center;gap:6px;max-width:min(260px,70vw);background:#fffdf6;color:var(--ink);border:2px solid #b89a63;border-radius:14px;padding:6px 10px 6px 6px;font-size:14px;font-weight:800;box-shadow:0 8px 20px #0006;transition:opacity .25s,transform .25s cubic-bezier(.3,1.6,.5,1)}
 .bub::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom:8px solid #b89a63}
 .bub .face{width:30px;height:30px;flex:none}
 .bub.show{opacity:1;transform:translate(-50%,0) scale(1)}
@@ -316,7 +316,7 @@ details ul{padding-left:18px;margin:6px 0 0}
 <div class="seg" data-k="view"><span>盤面の見た目</span><button data-v="3d">立体</button><button data-v="flat">真上から</button></div>
 <div class="seg" data-k="amb"><span>背景アニメ（波・風車など）</span><button data-v="1">オン</button><button data-v="0">オフ</button></div>
 <div class="seg" data-k="hint"><span>おすすめ表示</span><button data-v="1">オン</button><button data-v="0">オフ</button></div>
-<button id="new2" class="close">新しいゲームを始める</button>
+<button id="new2" class="close">メニューに戻る</button>
 <p class="note">背景アニメをオンにすると、機種によっては盤面の動きが重くなります。<br>ゲームは自分の番に自動保存され、開き直すと続きから遊べます。</p></section>
 <details><summary>ルールのおさらい</summary><ul>
 <li>開拓地1点・都市2点。最長交易路（道5本以上で最長）と最大騎士力（騎士3枚以上で最多）は各2点。10点で勝ち。</li>
@@ -419,6 +419,44 @@ details ul{padding-left:18px;margin:6px 0 0}
   .more{left:auto;width:min(440px,60vw);max-height:100dvh;border-radius:18px 0 0 0}
   .acts button{min-height:44px}
 }
+
+#title{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));overflow:auto;
+  background:radial-gradient(ellipse at 50% 30%,#2a7fa8 0,#145a80 40%,#0b3550 100%)}
+#title::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background:repeating-linear-gradient(60deg,#fff 0 2px,transparent 2px 26px),repeating-linear-gradient(-60deg,#fff 0 2px,transparent 2px 26px)}
+#title[hidden],#netbar[hidden]{display:none!important}
+.tt{position:relative;width:min(440px,100%);display:grid;gap:12px;text-align:center}
+.tlogo{width:min(220px,52vw);margin:0 auto;filter:drop-shadow(0 10px 14px #0006)}
+#title.sub .tlogo{width:min(92px,24vw)}
+@media(max-height:520px){#title.sub .tlogo,#title.sub h1{display:none}.tt{gap:8px}.tslot{min-height:46px;padding:3px 10px}.tslot .pface{width:36px;height:36px}.tpan{padding:12px;gap:7px}}
+.rules p{margin:0;font-size:14px;line-height:1.6}.rtab{display:grid;grid-template-columns:auto auto 1fr;gap:4px 8px;align-items:center;font-size:14px;font-weight:800}.rtab small{font-weight:700;opacity:.7}
+.rcost{display:flex;gap:3px}.rcost .ri{display:inline-flex;align-items:center;gap:1px;font-size:12px}.rcost svg{width:26px;height:22px}#title.sub h1{font-size:26px}#title.sub .tsub{display:none}
+.tt h1{margin:0;font-size:clamp(34px,10vw,46px);letter-spacing:.06em;text-shadow:0 3px 0 #0b3550,0 6px 18px #0008}
+.tsub{margin:-6px 0 6px;opacity:.85;font-weight:700}
+#tv{display:grid;gap:10px}
+.tbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 16px;border-radius:16px;background:var(--sand);color:var(--ink);font-weight:800;font-size:18px;text-align:start;box-shadow:0 4px 0 #0004}
+.tbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #0004}
+.tbtn small{display:block;font-size:12px;font-weight:700;opacity:.7}
+.tbtn.pri{background:var(--coral);color:#fff}.tbtn.pri small{opacity:.9}
+.tbtn .ti{font-size:26px;width:34px;text-align:center;flex:none}
+.tbtn:disabled{opacity:.5}
+.tpan{background:var(--sand);color:var(--ink);border-radius:18px;padding:16px;display:grid;gap:10px;text-align:start}
+.tpan h2{margin:0;font-size:20px}
+.tpan .note{margin:0}
+.tslot{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 10px;width:100%;text-align:start;min-height:58px}
+.tslot .pface{width:44px;height:44px;flex:none}.tslot b{display:block}.tslot small{font-size:12px;opacity:.7;font-weight:700}
+.tslot .chg{margin-left:auto;font-size:12px;font-weight:800;color:#0d4766;white-space:nowrap}
+.tslot .sw{width:16px;height:16px;flex:none}
+.tin{width:100%;font:inherit;font-weight:800;font-size:18px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);box-sizing:border-box;-webkit-user-select:text;user-select:text}
+.tin.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:24px}
+.tcode{font-size:40px;font-weight:900;letter-spacing:.25em;text-align:center;background:#fff;border-radius:14px;padding:6px 0 6px .25em;border:2px dashed var(--line)}
+.trow2{display:flex;gap:8px}.trow2>*{flex:1 1 0}
+.terr{color:#b3261e;font-weight:800;margin:0;font-size:14px}
+.tlink{font-size:12px;word-break:break-all;opacity:.7;margin:0}
+.tback{background:transparent;color:#fff;border:2px solid #fff6;font-weight:800}
+#netbar{position:fixed;left:50%;bottom:calc(var(--dockH,190px) + 64px);transform:translateX(-50%);z-index:7;background:#7a2414ee;color:#fff;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:94vw;box-shadow:0 4px 12px #0006}
+#netbar button{min-height:32px;padding:2px 10px;background:#fff;color:#7a2414;font-size:12px;font-weight:800}
+.tags .me{background:#ffd166;color:#3a2a10}.tags .off{background:#b3261e;color:#fff}
+
 #modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:9}
 #modal[hidden]{display:none}
 .box{background:var(--sand);color:var(--ink);border-radius:18px;padding:18px;width:min(460px,100%);max-height:92vh;overflow:auto}
@@ -449,6 +487,8 @@ details ul{padding-left:18px;margin:6px 0 0}
 .msg{min-height:1.5em;font-weight:800;color:#a8361b;margin-top:8px}
 .final div{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-weight:800}.final b{margin-left:auto}
 </style>
+<div id="title" hidden><div class="tt"><svg class="tlogo" viewBox="-172 -160 344 320" aria-hidden="true"><polygon points="55.4,-32.0 55.4,32.0 0.0,64.0 -55.4,32.0 -55.4,-32.0 -0.0,-64.0" fill="#e0b84a" stroke="#f3e7c9" stroke-width="5"/><polygon points="166.4,-32.0 166.4,32.0 111.0,64.0 55.6,32.0 55.6,-32.0 111.0,-64.0" fill="#2f7d3a" stroke="#f3e7c9" stroke-width="5"/><polygon points="-55.6,-32.0 -55.6,32.0 -111.0,64.0 -166.4,32.0 -166.4,-32.0 -111.0,-64.0" fill="#c2573a" stroke="#f3e7c9" stroke-width="5"/><polygon points="110.9,-128.0 110.9,-64.0 55.5,-32.0 0.1,-64.0 0.1,-128.0 55.5,-160.0" fill="#8fc25a" stroke="#f3e7c9" stroke-width="5"/><polygon points="-0.1,-128.0 -0.1,-64.0 -55.5,-32.0 -110.9,-64.0 -110.9,-128.0 -55.5,-160.0" fill="#8a8f99" stroke="#f3e7c9" stroke-width="5"/><polygon points="110.9,64.0 110.9,128.0 55.5,160.0 0.1,128.0 0.1,64.0 55.5,32.0" fill="#2f7d3a" stroke="#f3e7c9" stroke-width="5"/><polygon points="-0.1,64.0 -0.1,128.0 -55.5,160.0 -110.9,128.0 -110.9,64.0 -55.5,32.0" fill="#e0b84a" stroke="#f3e7c9" stroke-width="5"/><circle cx="0" cy="4" r="26" fill="#f3e7c9" stroke="#2b2118" stroke-width="3"/><text x="0" y="16" text-anchor="middle" font-size="32" font-weight="900" fill="#c0392b" font-family="sans-serif">8</text></svg><h1>ハニカム開拓</h1><p class="tsub">島を開拓して10点を目指そう</p><div id="tv"></div></div></div>
+<div id="netbar" hidden></div>
 <div id="modal" hidden></div>
 <script>
 {
@@ -461,11 +501,34 @@ const DD={knight:'盗賊を動かして1枚奪う',vp:'持っているだけで1
 const PC=[['あなた','#e63946'],['青','#2f6fe0'],['橙','#f28c28'],['白','#f4f4f4']];
 const S=50,SQ=Math.sqrt(3);
 const $=id=>document.getElementById(id);
-const rand=n=>Math.floor(Math.random()*n);
+let RNG=Math.random;const rnd=()=>RNG();
+const rand=n=>Math.floor(rnd()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 let GEN=0;
-const sleep=ms=>new Promise((ok,ng)=>{const g=GEN;setTimeout(()=>g===GEN?ok():ng('abort'),ms*(SPD[CFG.speed]||1))});
+const sleep=ms=>new Promise((ok,ng)=>{const g=GEN;if(CATCH())return ok();setTimeout(()=>g===GEN?ok():ng('abort'),ms*(SPD[CFG.speed]||1))});
 let hexes,verts,edges,ports,P,G,logs=[],pend=null,humanDone=null;
+/* ---- seats & ordered input events (offline: local queue / online: host-ordered stream) ---- */
+let ME=0,NET=null,Q=[],WT=[],INF=0,TW=-1,WAIT=null;
+const CATCH=()=>!!(NET&&NET.catching);
+const CPUX={cpux:1};
+function pump(){for(let w=0;w<WT.length;w++){const W=WT[w];if(W.g!==GEN){WT.splice(w,1);w--;continue}const i=Q.findIndex(W.p);if(i>=0){const e=Q.splice(i,1)[0];WT.splice(w,1);w--;W.r(e)}}
+  if(NET&&NET.catching&&!Q.length){NET.catching=false;setTimeout(()=>{try{drawStatic();render()}catch(e){}},0)}}
+const take=p=>new Promise(r=>{WT.push({p,r,g:GEN});pump()});
+function pushEv(e){Q.push(e);pump()}
+let EVC=0;
+function emit(e){e.id=ME+'.'+(++EVC)+'.'+Math.random().toString(36).slice(2,7);if(NET){if(!NET.host)NET.pend[e.id]=e;NET.send(e)}else pushEv(e)}
+function myEmit(k,v){INF++;emit({s:ME,k,v});render()}
+function toCpu(s){if(P[s].cpu)return;P[s].cpu=true;P[s].lv=P[s].lv||5;P[s].var=P[s].var||0;log(`${nm(s)}の操作をCPUが引き継ぎました`);if(s===ME){pend=null;const m=$('modal');if(!m.hidden&&m.dataset.hin){m.hidden=true;m.onclick=null}notice('接続が切れていたため、あなたの席はCPUが引き継ぎました')}}
+async function hin(s,k,ui){
+  const m=e=>(e.s===s&&e.k===k)||(e.k==='cpu'&&e.v===s);
+  const has=Q.some(m),pr=take(m);let done=false;
+  if(s===ME&&!has)(async()=>{let v;try{v=await ui()}catch(x){return}if(!done)emit({s,k,v})})();
+  else if(s!==ME){WAIT={s,k};try{render()}catch(x){}}
+  const e=await pr;done=true;if(WAIT&&WAIT.s===s)WAIT=null;
+  if(e.k==='cpu'){toCpu(s);return CPUX}
+  return e.v;
+}
+const okHex=h=>Number.isInteger(h)&&h>=0&&h<hexes.length&&h!==G.robber;
 let REVEAL=false;try{REVEAL=localStorage.getItem('hx-reveal')==='1'}catch(e){}
 const CFG={speed:'normal',diff:'normal',sound:true,hint:true,view:'3d',amb:false};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('hx-cfg')||'{}'))}catch(e){}
@@ -510,9 +573,9 @@ const faceSVG=(lv,cls,v)=>lv?`<svg class="${cls||'face'}" viewBox="0 0 40 40" ar
 const pFace=(i,cls)=>faceSVG(P[i].lv,cls,P[i].var||0);
 const dupVar=lvs=>lvs.map((lv,k)=>lvs.slice(0,k).filter(x=>x===lv).length);
 const PRESET={easy:[1,2,3],normal:[4,5,6],hard:[7,8,9],max:[8,9,10]};
-function say(pi,key){try{const p=P&&P[pi];if(!p||!p.cpu||!p.lv)return;const t=CHAR[p.lv-1].lines[key];if(!t)return;
+function say(pi,key){try{const p=P&&P[pi];if(!p||!p.cpu||!p.lv||CATCH())return;const t=CHAR[p.lv-1].lines[key];if(!t)return;
   let b=document.getElementById('bub'+pi);if(!b){b=document.createElement('div');b.id='bub'+pi;b.className='bub';document.body.appendChild(b)}
-  const r=chipR(pi);if(!r)return;b.innerHTML=`${pFace(pi)}<span>${t}</span>`;b.style.left=Math.min(innerWidth-12,Math.max(12,r.left+r.width/2))+'px';b.style.top=(r.bottom+8)+'px';
+  const r=chipR(pi);if(!r)return;b.innerHTML=`${pFace(pi)}<span>${t}</span>`;{const w=Math.min(b.offsetWidth||200,innerWidth-16);b.style.left=Math.min(innerWidth-8-w/2,Math.max(8+w/2,r.left+r.width/2))+'px'}b.style.top=(r.bottom+8)+'px';
   b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),2800)}catch(e){}}
 
 if(!Array.isArray(CFG.opp)||CFG.opp.length!==3||CFG.opp.some(x=>!(x>=1&&x<=10)))CFG.opp=CFG.lv<=3?[1,2,3]:CFG.lv<=6?[4,5,6]:CFG.lv<=8?[7,8,9]:[8,9,10];
@@ -521,7 +584,7 @@ const AI=pi=>{const t=(Math.min(10,Math.max(1,(P&&P[pi]&&P[pi].lv)||CFG.lv))-1)/
 const saveCfg=()=>{try{localStorage.setItem('hx-cfg',JSON.stringify(CFG))}catch(e){}};
 const SPD={slow:1.7,normal:1,fast:.35};
 let AC=null;
-function tone(f,d,type,v,when){if(!CFG.sound||!AC)return;try{const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function tone(f,d,type,v,when){if(!CFG.sound||!AC||CATCH())return;try{const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
 const SFX={coin:n=>{for(let i=0;i<Math.min(n,6);i++){tone(1568,.08,'triangle',.05,i*.09);tone(2093,.12,'sine',.035,i*.09+.04)}},fanfare:()=>[523,659,784,659,1047].forEach((f,i)=>tone(f,i===4?.45:.16,'triangle',.08,i*.11)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.28,'sine',.06,i*.16)),reach:()=>[880,880,1175].forEach((f,i)=>tone(f,.14,'square',.035,i*.12)),dice:()=>{for(let i=0;i<6;i++)tone(240+Math.random()*420,.045,'square',.025,i*.055)},build:()=>{tone(523,.12,'triangle',.07);tone(784,.2,'triangle',.07,.1)},gain:()=>{tone(988,.09,'sine',.04);tone(1319,.12,'sine',.035,.07)},rob:()=>{tone(196,.4,'sawtooth',.04);tone(147,.5,'sawtooth',.035,.15)},turn:()=>{tone(660,.1,'sine',.05);tone(990,.16,'sine',.05,.1)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.07,i*.13))};
 document.addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}},{capture:true});
 
@@ -594,7 +657,7 @@ const PLC={};
 function placeSettle(pi,v){verts[v].owner=pi;P[pi].settles--;PLC['v'+v]=Date.now()}
 function placeCity(pi,v){verts[v].city=true;P[pi].cities--;P[pi].settles++;PLC['v'+v]=Date.now()}
 function placeRoad(pi,e){edges[e].owner=pi;P[pi].roads--;PLC['e'+e]=Date.now()}
-function buyDev(pi){pay(P[pi],COST.dev);const t=G.deck.pop();P[pi].dev.push({t,turn:G.turnNo});log(`${nm(pi)}が発展カードを購入${pi===0?`（${DN[t]}）`:''}`)}
+function buyDev(pi){pay(P[pi],COST.dev);const t=G.deck.pop();P[pi].dev.push({t,turn:G.turnNo});log(`${nm(pi)}が発展カードを購入${pi===ME?`（${DN[t]}）`:''}`)}
 
 function roadLen(pi){
   let best=0;
@@ -606,12 +669,11 @@ function roadLen(pi){
 function updateLR(){
   const L=P.map((_,i)=>roadLen(i)),mx=Math.max(...L),top=ids(L).filter(i=>L[i]===mx),h=G.lr;let nw=h;
   if(h<0||L[h]<mx||L[h]<5)nw=(mx>=5&&top.length===1)?top[0]:-1;
-  if(nw!==h){G.lr=nw;if(nw>=0){log(`${nm(nw)}が最長交易路を獲得（${L[nw]}本・+2点）`);if(G.phase==='main')banner(nw===0?'最長交易路を獲得！ +2点':`${P[nw].name}が最長交易路 +2点`)}else if(h>=0)log(`${nm(h)}の最長交易路が途切れた（-2点）`)}
+  if(nw!==h){G.lr=nw;if(nw>=0){log(`${nm(nw)}が最長交易路を獲得（${L[nw]}本・+2点）`);if(G.phase==='main')banner(nw===ME?'最長交易路を獲得！ +2点':`${P[nw].name}が最長交易路 +2点`)}else if(h>=0)log(`${nm(h)}の最長交易路が途切れた（-2点）`)}
 }
 function checkWin(){
   if(G.phase!=='main'||vp(G.cur,false)<10)return;
   G.phase='over';G.winner=G.cur;log(`${nm(G.cur)}が10点に到達！`);render();showWin();
-  if(humanDone){const f=humanDone;humanDone=null;f()}
 }
 
 function produce(n,pi){
@@ -626,18 +688,18 @@ function produce(n,pi){
   G.flash={at:Date.now(),h:ids(hexes).filter(h=>hexes[h].num===n&&h!==G.robber)};setTimeout(()=>{if(G.flash&&Date.now()-G.flash.at>=1800){G.flash=null;drawBoard()}},1850);
   G.lastProdAt=Date.now();setTimeout(()=>{try{render()}catch(e){}},4100);G.lastProd={key:G.turnNo+':'+(G.dice||[]).join(),g:g.map(x=>({...x})),short};
   const parts=g.map((x,i)=>Object.keys(x).length?`${nm(i)} ${Object.entries(x).map(([r,k])=>RN[r]+'+'+k).join(' ')}`:'').filter(Boolean);
-  {const mine=h=>hexes[h].verts.some(v=>verts[v].owner===0);
+  {const mine=h=>hexes[h].verts.some(v=>verts[v].owner===ME);
    const hitH=ids(hexes).filter(h=>hexes[h].num===n&&h!==G.robber&&mine(h)),blk=ids(hexes).filter(h=>hexes[h].num===n&&h===G.robber&&mine(h));
-   const tot=Object.values(g[0]).reduce((a,b)=>a+b,0);
+   const tot=Object.values(g[ME]).reduce((a,b)=>a+b,0);
    if(hitH.length||blk.length)G.hit={at:Date.now(),h:hitH,blk,tot,n};}
   log(`${nm(pi)}のサイコロ <b>${n}</b>　${parts.length?parts.join('、'):'産出なし'}${short.length?`（銀行の${short.join('・')}が不足）`:''}`);
 }
 const victims=(pi,h)=>[...new Set(hexes[h].verts.map(v=>verts[v].owner).filter(o=>o!==null&&o!==pi&&cnt(P[o])>0))];
 function steal(pi,vi){
-  if(vi===0)setTimeout(()=>say(pi,'steal'),300);else if(pi===0)setTimeout(()=>say(vi,'robbed'),300);
+  if(vi===ME)setTimeout(()=>say(pi,'steal'),300);else if(pi===ME)setTimeout(()=>say(vi,'robbed'),300);
   const p=P[vi],pool=R.flatMap(r=>Array(p.res[r]).fill(r));if(!pool.length)return;
   const r=pool[rand(pool.length)];p.res[r]--;P[pi].res[r]++;G.lastSteal={vi,r};
-  log(pi===0||vi===0||REVEAL?`${nm(pi)}が${nm(vi)}から${RN[r]}を奪った`:`${nm(pi)}が${nm(vi)}から1枚奪った`);
+  log(pi===ME||vi===ME||(REVEAL&&!NET)?`${nm(pi)}が${nm(vi)}から${RN[r]}を奪った`:`${nm(pi)}が${nm(vi)}から1枚奪った`);
 }
 async function moveRobber(pi,h){
   G.robber=h;const H=hexes[h];log(`${nm(pi)}が盗賊を${RN[H.res]}${H.num?'（'+H.num+'）':''}へ移動`);
@@ -645,7 +707,7 @@ async function moveRobber(pi,h){
   let vi;
   if(P[pi].cpu)vi=vs.sort((a,b)=>vp(b,true)-vp(a,true))[0];
   else if(vs.length===1)vi=vs[0];
-  else{render();vi=await ask('誰から1枚奪いますか？',vs.map(i=>({label:`<i class="sw" style="background:${P[i].color}"></i>${P[i].name}（手札${cnt(P[i])}枚）`,value:i})))}
+  else{render();vi=await hin(pi,'victim',()=>ask('誰から1枚奪いますか？',vs.map(i=>({label:`<i class="sw" style="background:${P[i].color}"></i>${P[i].name}（手札${cnt(P[i])}枚）`,value:i}))));if(!vs.includes(vi))vi=vs.sort((a,b)=>vp(b,true)-vp(a,true))[0]}
   steal(pi,vi);render();
 }
 const waitHuman=k=>new Promise(r=>{pend={kind:k,r};render()});
@@ -654,41 +716,50 @@ async function doRoll(){
   const pi=G.cur,a=1+rand(6),b=1+rand(6),n=a+b;G.dice=[a,b];G.rolled=true;SFX.dice();
   if(n===7){
     log(`${nm(pi)}のサイコロ <b>7</b>　盗賊が出た！`);banner('盗賊が出た！');SFX.rob();render();
-    for(let i=0;i<4;i++){const c=cnt(P[i]);if(c>7){const k=Math.floor(c/2);if(P[i].cpu){cpuDiscard(i,k);log(`${nm(i)}が${k}枚捨てた`)}else await humanDiscard(k)}}
+    for(let i=0;i<4;i++){const c=cnt(P[i]);if(c>7){const k=Math.floor(c/2);if(P[i].cpu){cpuDiscard(i,k);log(`${nm(i)}が${k}枚捨てた`)}else{const sel=await hin(i,'discard',()=>humanDiscard(i,k));
+      if(sel&&typeof sel==='object'&&R.every(r=>Number.isInteger(sel[r])&&sel[r]>=0&&sel[r]<=P[i].res[r])&&R.reduce((a,r)=>a+sel[r],0)===k)pay(P[i],sel);else cpuDiscard(i,k);log(`${nm(i)}が${k}枚捨てた`);render()}}}
     render();
     if(P[pi].cpu){await sleep(450);await moveRobber(pi,cpuRobberHex(pi))}
-    else{G.mode='robber';const h=await waitHuman('robber');G.mode=null;await moveRobber(0,h)}
+    else{G.mode='robber';render();const h=await hin(pi,'robber',()=>waitHuman('robber'));G.mode=null;await moveRobber(pi,okHex(h)?h:cpuRobberHex(pi))}
   }else produce(n,pi);
   render();
 }
 
-async function playDev(pi,idx){
-  const p=P[pi],d0=p.dev[idx];let pre=null;
-  if(!p.cpu){
-    if(d0.t==='plenty'){const a=await askRes('1枚目にもらう資源',true,true);if(a==='__x')return render();const picks=[];if(a){p.res[a]++;const b=await askRes('2枚目にもらう資源',true,true);p.res[a]--;if(b==='__x')return render();picks.push(a);if(b)picks.push(b)}pre=picks}
-    else if(d0.t==='mono'){const r=await askRes('全員から集める資源',false,true);if(r==='__x')return render();pre=r}
-    else if(d0.t==='knight'){G.mode='robber';G.cancelable='knight';const h=await waitHuman('robber');G.mode=null;G.cancelable=null;if(h<0){render();return}pre=h}
-    else if(d0.t==='road'&&(!vRoads(0,false).length||!p.roads)){notice('道を延ばせる場所がありません');return}
-  }
+async function devUI(idx){
+  const p=P[ME],d0=p.dev[idx];let pre=null;if(!d0)return'__x';
+  if(d0.t==='plenty'){const a=await askRes('1枚目にもらう資源',true,true);if(a==='__x')return'__x';const picks=[];if(a){p.res[a]++;let b;try{b=await askRes('2枚目にもらう資源',true,true)}finally{p.res[a]--}if(b==='__x')return'__x';picks.push(a);if(b)picks.push(b)}pre=picks}
+  else if(d0.t==='mono'){const r=await askRes('全員から集める資源',false,true);if(r==='__x')return'__x';pre=r}
+  else if(d0.t==='knight'){G.mode='robber';G.cancelable='knight';const h=await waitHuman('robber');G.mode=null;G.cancelable=null;if(h<0)return'__x';pre=h}
+  else if(d0.t==='road'&&(!vRoads(ME,false).length||!p.roads)){notice('道を延ばせる場所がありません');return'__x'}
+  return pre;
+}
+function devOk(pi,t,pre){const p=P[pi];
+  if(t==='knight')return okHex(pre);
+  if(t==='plenty')return Array.isArray(pre)&&pre.length<=2&&pre.every(r=>R.includes(r));
+  if(t==='mono')return R.includes(pre);
+  if(t==='road')return vRoads(pi,false).length>0&&p.roads>0;
+  return false}
+async function playDev(pi,idx,pre){
+  const p=P[pi],d0=p.dev[idx];
   const d=p.dev.splice(p.dev.indexOf(d0),1)[0];G.devPlayed=true;log(`${nm(pi)}が「${DN[d.t]}」を使った`);
-  if(pi!==0){banner(`${P[pi].name}が「${DN[d.t]}」を使った`)}
+  if(pi!==ME){banner(`${P[pi].name}が「${DN[d.t]}」を使った`)}
   const ent={pi,t:d.t,turn:G.turnNo,txt:''};(G.played=G.played||[]).unshift(ent);G.lastSteal=null;
   if(d.t==='knight'){
     p.knights++;
-    if(p.knights>=3&&G.la!==pi&&(G.la<0||p.knights>P[G.la].knights)){G.la=pi;log(`${nm(pi)}が最大騎士力を獲得（+2点）`);banner(pi===0?'最大騎士力を獲得！ +2点':`${P[pi].name}が最大騎士力 +2点`)}
+    if(p.knights>=3&&G.la!==pi&&(G.la<0||p.knights>P[G.la].knights)){G.la=pi;log(`${nm(pi)}が最大騎士力を獲得（+2点）`);banner(pi===ME?'最大騎士力を獲得！ +2点':`${P[pi].name}が最大騎士力 +2点`)}
     if(p.cpu)await moveRobber(pi,cpuRobberHex(pi));
-    else await moveRobber(0,pre);
-    const H=hexes[G.robber],ls=G.lastSteal;ent.txt=`盗賊を${RN[H.res]}${H.num?'（'+H.num+'）':''}へ移動`+(ls?`、${P[ls.vi].name}から${pi===0||ls.vi===0||REVEAL?RN[ls.r]+'を':'1枚'}奪った`:'');
+    else await moveRobber(pi,pre);
+    const H=hexes[G.robber],ls=G.lastSteal;ent.txt=`盗賊を${RN[H.res]}${H.num?'（'+H.num+'）':''}へ移動`+(ls?`、${P[ls.vi].name}から${pi===ME||ls.vi===ME||(REVEAL&&!NET)?RN[ls.r]+'を':'1枚'}奪った`:'');
   }else if(d.t==='road'){
     if(p.cpu){let n=0;for(let k=0;k<2;k++){const e=bestRoad(pi);if(e==null)break;placeRoad(pi,e);n++}updateLR();ent.txt=`道を${n}本無料で建設`}
-    else{ent.txt='道を2本まで無料で建設';G.mode='free';G.free=2;G.freeCard={card:d,ent};if(!vRoads(0,false).length)G.mode=null}
+    else{ent.txt='道を2本まで無料で建設';G.mode='free';G.free=2;G.freeCard={card:d,ent};if(!vRoads(pi,false).length)G.mode=null}
   }else if(d.t==='plenty'){
     const picks=[];
     if(p.cpu){for(let k=0;k<2;k++){const r=cpuWants(pi,1,true)[0];if(!r)break;p.res[r]++;picks.push(r)}}else pre.forEach(r=>{if(bank(r)>0){p.res[r]++;picks.push(r)}});
     log(`${nm(pi)}が${picks.length?picks.map(r=>RN[r]).join('と')+'を獲得':'何も得られなかった（銀行が空）'}`);ent.txt=picks.length?picks.map(r=>RN[r]).join('と')+'をもらった':'銀行が空で何ももらえなかった';
   }else if(d.t==='mono'){
     const r=p.cpu?(SM(pi)&&monoPick(pi).r||cpuWants(pi,1)[0]):pre;let n=0;
-    P.forEach((q,i)=>{if(i!==pi){n+=q.res[r];q.res[r]=0}});p.res[r]+=n;log(`${nm(pi)}が${RN[r]}を${n}枚独占`);ent.txt=`全員から${RN[r]}を${n}枚集めた`;if(pi!==0&&n)banner(`${P[pi].name}が${RN[r]}を独占！`);
+    P.forEach((q,i)=>{if(i!==pi){n+=q.res[r];q.res[r]=0}});p.res[r]+=n;log(`${nm(pi)}が${RN[r]}を${n}枚独占`);ent.txt=`全員から${RN[r]}を${n}枚集めた`;if(pi!==ME&&n)banner(`${P[pi].name}が${RN[r]}を独占！`);
   }
   checkWin();render();
 }
@@ -718,7 +789,7 @@ function bestRoad2(pi,forLR){
       if(verts[x].owner===null&&spotFree(x))s=Math.max(s,scoreV2(x,pi,w));
       for(const y of verts[x].adj){if(spotFree(y))s=Math.max(s,scoreV2(y,pi,w)*.7);for(const z of verts[y].adj)if(z!==x&&spotFree(z))s=Math.max(s,scoreV2(z,pi,w)*.45)}}
     if(forLR)s+=roadGain(pi,e)*12;
-    return s+Math.random()*AI(pi).noise*.3});
+    return s+rnd()*AI(pi).noise*.3});
 }
 function plan(pi){
   const p=P[pi],a=AI(pi),inc=income(pi),myvp=vp(pi,false),w=resW(pi);
@@ -734,54 +805,54 @@ function plan(pi){
   if(G.deck.length){let v=.5;const K=P.map(q=>q.knights),mk=Math.max(...K.filter((_,i)=>i!==pi)),kh=p.knights+p.dev.filter(d=>d.t==='knight').length;
     if(G.la!==pi&&kh+1>=Math.max(3,mk+1))v+=.45;if(myvp>=7)v+=.2;if(!sp.length&&!cs.length)v+=.2;o.push({t:'dev',v,T:T(COST.dev)})}
   if(!o.length)return{t:'dev'};
-  o.forEach(x=>x.u=x.v/(x.T+1)*(1+(Math.random()-.5)*a.noise*.06));
+  o.forEach(x=>x.u=x.v/(x.T+1)*(1+(rnd()-.5)*a.noise*.06));
   return o.sort((x,y)=>y.u-x.u)[0];
 }
 function cpuAcceptFrom(ci,from,gv,wv){
   const q=P[ci],a=AI(ci);if(R.some(r=>(wv[r]||0)>q.res[r]))return false;
-  if(vp(from,from!==0&&from!==ci)>=a.refuseAt)return false;
+  if(vp(from,P[from].cpu&&from!==ci)>=a.refuseAt)return false;
   const v=cpuVal(ci),sum=o=>R.reduce((s,r)=>s+(o[r]||0)*v[r],0);return sum(gv)-sum(wv)>a.margin+.001;
 }
 function exchange(a,b,gv,wv){R.forEach(r=>{P[a].res[r]+=(wv[r]||0)-(gv[r]||0);P[b].res[r]+=(gv[r]||0)-(wv[r]||0)})}
 async function cpuTradePlayers(pi,t){
-  const a=AI(pi);if(G.tradedBy===pi||Math.random()>a.t)return false;
+  const a=AI(pi);if(G.tradedBy===pi||rnd()>a.t)return false;
   const p=P[pi],c=COST[t],need=R.filter(r=>(c[r]||0)>p.res[r]),d=need.reduce((s,r)=>s+c[r]-p.res[r],0);if(!d||d>2)return false;
   const want=need[0],sur=R.filter(r=>p.res[r]>(c[r]||0)&&r!==want).sort((x,y)=>(p.res[y]-(c[y]||0))-(p.res[x]-(c[x]||0)));if(!sur.length)return false;
   G.tradedBy=pi;const give=sur[0],spare=p.res[give]-(c[give]||0),desc=o=>R.filter(r=>o[r]).map(r=>RN[r]+o[r]).join('・');
   for(const gn of[1,2]){if(spare<gn)break;const gv={[give]:gn},wv={[want]:1};
     for(const ci of shuffle([0,1,2,3].filter(i=>i!==pi))){
       if(P[ci].cpu){if(cpuAcceptFrom(ci,pi,gv,wv)){exchange(pi,ci,gv,wv);log(`${nm(pi)}と${nm(ci)}が交換：${desc(gv)} ⇄ ${desc(wv)}`);return true}}
-      else if(cnt(P[0])>0&&vp(0,false)<a.refuseAt+1&&Math.random()<.7){
-        const ok=await humanOffer(pi,gv,wv);if(ok){exchange(pi,0,gv,wv);log(`${nm(pi)}と${nm(0)}が交換：${desc(gv)} ⇄ ${desc(wv)}`);say(pi,'accept');return true}
+      else if(cnt(P[ci])>0&&vp(ci,false)<a.refuseAt+1&&rnd()<.7){
+        const ok=await hin(ci,'offerResp',()=>humanOffer(pi,gv,wv));if(ok===true&&R.every(r=>(wv[r]||0)<=P[ci].res[r])){exchange(pi,ci,gv,wv);log(`${nm(pi)}と${nm(ci)}が交換：${desc(gv)} ⇄ ${desc(wv)}`);say(pi,'accept');return true}
         return false}
     }}
   return false;
 }
 function humanOffer(pi,gv,wv){
   if(window.__autoOffer)return Promise.resolve(window.__autoOffer(pi,gv,wv));
-  return new Promise(res=>{const m=$('modal'),can=R.every(r=>P[0].res[r]>=(wv[r]||0)),desc=o=>R.filter(r=>o[r]).map(r=>`<span class="ri">${icon(r)}${RN[r]}×${o[r]}</span>`).join('');
+  return new Promise(res=>{const m=$('modal'),can=R.every(r=>P[ME].res[r]>=(wv[r]||0)),desc=o=>R.filter(r=>o[r]).map(r=>`<span class="ri">${icon(r)}${RN[r]}×${o[r]}</span>`).join('');
     m.innerHTML=`<div class="box"><div class="sp">${pFace(pi,'pface')}<div><h3>${P[pi].name}からの交換提案</h3><p class="note">Lv${P[pi].lv}・${CHAR[P[pi].lv-1].kind}</p></div></div>
     <div class="offer"><div><p class="lab">あなたがもらう</p>${desc(gv)}</div><div><p class="lab">あなたが出す</p>${desc(wv)}</div></div>
     <button class="go" data-y ${can?'':'disabled'}>${can?'受ける':'その資源を持っていません'}</button><button class="close" data-n>断る</button></div>`;
-    m.hidden=false;SFX.turn();m.onclick=e=>{const y=e.target.closest('[data-y]'),n=e.target.closest('[data-n]');if((y&&!y.disabled)||n){m.hidden=true;m.onclick=null;res(!!y)}}});
+    m.hidden=false;m.dataset.hin=1;SFX.turn();m.onclick=e=>{const y=e.target.closest('[data-y]'),n=e.target.closest('[data-n]');if((y&&!y.disabled)||n){m.hidden=true;m.onclick=null;res(!!y)}}});
 }
 function cpuDiscard2(pi,n){const p=P[pi],c=COST[cpuTarget(pi)],w=resW(pi);for(let k=0;k<n;k++){const r=R.filter(x=>p.res[x]>0).sort((x,y)=>((p.res[y]-(c[y]||0))-(p.res[x]-(c[x]||0)))||(w[x]-w[y]))[0];p.res[r]--}}
 function cpuRobberHex2(pi){
   let best=null,bs=-1e9;
   hexes.forEach((H,h)=>{if(h===G.robber||!H.num)return;let s=0,mine=false;
-    H.verts.forEach(v=>{const o=verts[v].owner;if(o===null)return;if(o===pi){mine=true;return}const pv=vp(o,true)+(G.lr===o||G.la===o?0:0);s+=(verts[v].city?2:1)*Math.pow(1+pv,1.6)*(cnt(P[o])>0?1.15:1)*(o===0?AI(pi).rob:1)});
-    s=s*pips(H.num)-(mine?400:0)+Math.random()*.1;if(s>bs){bs=s;best=h}});
+    H.verts.forEach(v=>{const o=verts[v].owner;if(o===null)return;if(o===pi){mine=true;return}const pv=vp(o,true)+(G.lr===o||G.la===o?0:0);s+=(verts[v].city?2:1)*Math.pow(1+pv,1.6)*(cnt(P[o])>0?1.15:1)*(!P[o].cpu?AI(pi).rob:1)});
+    s=s*pips(H.num)-(mine?400:0)+rnd()*.1;if(s>bs){bs=s;best=h}});
   return best??cpuRobberHexL(pi);
 }
 function setupPick(pi){
   const a=AI(pi),cand=vSettles(pi,true),first=!verts.some(V=>V.owner===pi);
-  if(!first||a.t<.35)return bestOf(cand,x=>scoreV2(x,pi)+Math.random()*a.noise);
+  if(!first||a.t<.35)return bestOf(cand,x=>scoreV2(x,pi)+rnd()*a.noise);
   const top=[...cand].sort((x,y)=>scoreV2(y,pi)-scoreV2(x,pi)).slice(0,10);
   return bestOf(top,x=>{verts[x].owner=pi;const rest=vSettles(pi,true).filter(y=>y!==x);
     // opponents (3 picks in snake order) will likely take some of the best remaining spots
     const sc=rest.map(y=>scoreV2(y,pi)).sort((p,q)=>q-p);verts[x].owner=null;
     const pos=(pi-(G.first||0)+4)%4,second=sc[Math.min(sc.length-1,pos===3?0:(3-pos)*2-1)]||0;
-    return scoreV2(x,pi)+.75*second+Math.random()*a.noise*.3});
+    return scoreV2(x,pi)+.75*second+rnd()*a.noise*.3});
 }
 function monoPick(pi){let best=null,bv=0;R.forEach(r=>{let e=0;P.forEach((q,j)=>{if(j===pi)return;const inc=income(j),tot=R.reduce((s,x)=>s+inc[x],0)||1;e+=cnt(q)*inc[r]/tot});if(e>bv){bv=e;best=r}});return{r:best,e:bv}}
 
@@ -791,8 +862,8 @@ function cpuDiscard(pi,n){return SM(pi)?cpuDiscard2(pi,n):cpuDiscardL(pi,n)}
 async function cpuAct(pi){
   if(!SM(pi))return cpuActL(pi);
   const p=P[pi],a=AI(pi),w=resW(pi);
-  if(has(p,COST.city)){const vs=vCities(pi);if(vs.length){const v=bestOf(vs,x=>verts[x].hexes.reduce((s,h)=>s+pips(hexes[h].num)*(w[hexes[h].res]||0),0));pay(p,COST.city);placeCity(pi,v);log(`${nm(pi)}が都市を建設`);if(Math.random()<.6)say(pi,'city');return true}}
-  if(has(p,COST.settle)){const vs=vSettles(pi,false);if(vs.length){const v=bestOf(vs,x=>scoreV2(x,pi,w)+Math.random()*a.noise);pay(p,COST.settle);placeSettle(pi,v);log(`${nm(pi)}が開拓地を建設`);updateLR();return true}}
+  if(has(p,COST.city)){const vs=vCities(pi);if(vs.length){const v=bestOf(vs,x=>verts[x].hexes.reduce((s,h)=>s+pips(hexes[h].num)*(w[hexes[h].res]||0),0));pay(p,COST.city);placeCity(pi,v);log(`${nm(pi)}が都市を建設`);if(rnd()<.6)say(pi,'city');return true}}
+  if(has(p,COST.settle)){const vs=vSettles(pi,false);if(vs.length){const v=bestOf(vs,x=>scoreV2(x,pi,w)+rnd()*a.noise);pay(p,COST.settle);placeSettle(pi,v);log(`${nm(pi)}が開拓地を建設`);updateLR();return true}}
   const pl=plan(pi),t=pl.t;
   const road=forLR=>{const e=bestRoad2(pi,forLR);if(e==null)return false;pay(p,COST.road);placeRoad(pi,e);log(`${nm(pi)}が道を建設`);updateLR();return true};
   if(t==='road'&&has(p,COST.road)&&road(lrNeed(pi)>0&&lrNeed(pi)<=3&&vSettles(pi,false).length>0))return true;
@@ -814,9 +885,9 @@ async function cpuMaybeDev(pi){
   if(!SM(pi))return cpuMaybeDevL(pi);
   const p=P[pi],a=AI(pi),ok=t=>p.dev.findIndex(d=>d.t===t&&d.turn<G.turnNo);let i;
   const K=P.map(q=>q.knights),mk=Math.max(...K.filter((_,j)=>j!==pi));
-  if((i=ok('knight'))>=0){const gainLA=G.la!==pi&&p.knights+1>=Math.max(3,mk+1),blocked=hexes[G.robber].verts.some(v=>verts[v].owner===pi);if(gainLA||blocked||Math.random()<.3+.4*a.t)return playDev(pi,i)}
+  if((i=ok('knight'))>=0){const gainLA=G.la!==pi&&p.knights+1>=Math.max(3,mk+1),blocked=hexes[G.robber].verts.some(v=>verts[v].owner===pi);if(gainLA||blocked||rnd()<.3+.4*a.t)return playDev(pi,i)}
   if((i=ok('road'))>=0&&p.roads>=2&&vRoads(pi,false).length&&(!vSettles(pi,false).length||(lrNeed(pi)>0&&lrNeed(pi)<=2)))return playDev(pi,i);
-  if((i=ok('plenty'))>=0){const c=COST[cpuTarget(pi)];if(def(p,c)<=2||Math.random()<.5)return playDev(pi,i)}
+  if((i=ok('plenty'))>=0){const c=COST[cpuTarget(pi)];if(def(p,c)<=2||rnd()<.5)return playDev(pi,i)}
   if((i=ok('mono'))>=0){const m=monoPick(pi);if(m.r&&m.e>=3)return playDev(pi,i)}
 }
 function prodSet(pi){const s=new Set();verts.forEach(V=>{if(V.owner===pi)V.hexes.forEach(h=>s.add(hexes[h].res))});return s}
@@ -827,7 +898,7 @@ function scoreV(v,pi){
 }
 function bestRoad(pi){
   const es=vRoads(pi,false);if(!es.length)return null;
-  return bestOf(es,e=>{const E=edges[e];let s=0;for(const w of[E.a,E.b]){if(verts[w].owner!==null)continue;if(spotFree(w))s=Math.max(s,scoreV(w,pi));for(const x of verts[w].adj)if(spotFree(x))s=Math.max(s,scoreV(x,pi)*.6)}return s+Math.random()*.5});
+  return bestOf(es,e=>{const E=edges[e];let s=0;for(const w of[E.a,E.b]){if(verts[w].owner!==null)continue;if(spotFree(w))s=Math.max(s,scoreV(w,pi));for(const x of verts[w].adj)if(spotFree(x))s=Math.max(s,scoreV(x,pi)*.6)}return s+rnd()*.5});
 }
 function cpuTargetL(pi){
   const p=P[pi],o=[];
@@ -839,10 +910,10 @@ function cpuTargetL(pi){
   let b='dev',bs=1e9;for(const[t,pen]of o){const s=def(p,COST[t])+pen;if(s<bs){bs=s;b=t}}return b;
 }
 function cpuVal(ci){const q=P[ci],c=COST[cpuTarget(ci)],v={};R.forEach(r=>{v[r]=(c[r]||0)>q.res[r]?2:(q.res[r]>(c[r]||0)+1?.6:1)});return v}
-function cpuAcceptM(ci,gv,wv){const q=P[ci],a=AI(ci);if(R.some(r=>(wv[r]||0)>q.res[r])||vp(0,false)>=a.refuseAt)return false;const v=cpuVal(ci),sum=o=>R.reduce((s,r)=>s+(o[r]||0)*v[r],0);return sum(gv)-sum(wv)>a.margin+.001}
+function cpuAcceptM(ci,gv,wv,fr=0){const q=P[ci],a=AI(ci);if(R.some(r=>(wv[r]||0)>q.res[r])||vp(fr,false)>=a.refuseAt)return false;const v=cpuVal(ci),sum=o=>R.reduce((s,r)=>s+(o[r]||0)*v[r],0);return sum(gv)-sum(wv)>a.margin+.001}
 const cpuAccept=(ci,g,gn,w,wn)=>cpuAcceptM(ci,{[g]:gn},{[w]:wn});
 function cpuBankTrade(pi,t){
-  if(Math.random()<AI(pi).bankSkip)return false;
+  if(rnd()<AI(pi).bankSkip)return false;
   const p=P[pi],c=COST[t],d=def(p,c);if(!d)return false;
   const sur=R.map(r=>({r,k:rate(pi,r),s:p.res[r]-(c[r]||0)}));
   if(sur.reduce((s,x)=>s+Math.max(0,Math.floor(x.s/x.k)),0)<d)return false;
@@ -855,14 +926,14 @@ function cpuDiscardL(pi,n){const p=P[pi];for(let k=0;k<n;k++){const r=R.reduce((
 function cpuRobberHexL(pi){
   let best=null,bs=-1e9;
   hexes.forEach((H,h)=>{if(h===G.robber)return;let s=0,mine=false;
-    H.verts.forEach(v=>{const o=verts[v].owner;if(o===null)return;if(o===pi)mine=true;else s+=(verts[v].city?2:1)*(1+vp(o,true)*.3)*(o===0?AI(pi).rob:1)});
-    s=s*pips(H.num)-(mine?50:0)+Math.random()*.1;if(s>bs){bs=s;best=h}});
+    H.verts.forEach(v=>{const o=verts[v].owner;if(o===null)return;if(o===pi)mine=true;else s+=(verts[v].city?2:1)*(1+vp(o,true)*.3)*(!P[o].cpu?AI(pi).rob:1)});
+    s=s*pips(H.num)-(mine?50:0)+rnd()*.1;if(s>bs){bs=s;best=h}});
   return best;
 }
 function cpuActL(pi){
   const p=P[pi];
-  if(has(p,COST.city)){const vs=vCities(pi);if(vs.length){const v=bestOf(vs,vPips);pay(p,COST.city);placeCity(pi,v);log(`${nm(pi)}が都市を建設`);if(Math.random()<.6)say(pi,'city');return true}}
-  if(has(p,COST.settle)){const vs=vSettles(pi,false);if(vs.length){const v=bestOf(vs,x=>scoreV(x,pi)+Math.random()*AI(pi).noise);pay(p,COST.settle);placeSettle(pi,v);log(`${nm(pi)}が開拓地を建設`);updateLR();return true}}
+  if(has(p,COST.city)){const vs=vCities(pi);if(vs.length){const v=bestOf(vs,vPips);pay(p,COST.city);placeCity(pi,v);log(`${nm(pi)}が都市を建設`);if(rnd()<.6)say(pi,'city');return true}}
+  if(has(p,COST.settle)){const vs=vSettles(pi,false);if(vs.length){const v=bestOf(vs,x=>scoreV(x,pi)+rnd()*AI(pi).noise);pay(p,COST.settle);placeSettle(pi,v);log(`${nm(pi)}が開拓地を建設`);updateLR();return true}}
   const t=cpuTarget(pi);
   const road=()=>{const e=bestRoad(pi);if(e==null)return false;pay(p,COST.road);placeRoad(pi,e);log(`${nm(pi)}が道を建設`);updateLR();return true};
   if(t==='road'&&has(p,COST.road)&&road())return true;
@@ -873,20 +944,22 @@ function cpuActL(pi){
 }
 async function cpuMaybeDevL(pi){
   const p=P[pi],ok=t=>p.dev.findIndex(d=>d.t===t&&d.turn<G.turnNo);let i;
-  if((i=ok('knight'))>=0&&(hexes[G.robber].verts.some(v=>verts[v].owner===pi)||Math.random()<.35))return playDev(pi,i);
+  if((i=ok('knight'))>=0&&(hexes[G.robber].verts.some(v=>verts[v].owner===pi)||rnd()<.35))return playDev(pi,i);
   if((i=ok('road'))>=0&&p.roads>=2&&vRoads(pi,false).length&&!vSettles(pi,false).length)return playDev(pi,i);
   if((i=ok('plenty'))>=0)return playDev(pi,i);
   if((i=ok('mono'))>=0){const r=cpuWants(pi,1)[0];if(P.reduce((s,q,j)=>j===pi?s:s+q.res[r],0)>=3)return playDev(pi,i)}
 }
-async function cpuTurn(){
+async function cpuTurn(cont){
   const pi=G.cur,p=P[pi];await sleep(550);
+  if(!(cont&&G.rolled)){
   const ki=p.dev.findIndex(d=>d.t==='knight'&&d.turn<G.turnNo);
   if(ki>=0&&hexes[G.robber].verts.some(v=>verts[v].owner===pi)){await playDev(pi,ki);await sleep(450)}
   if(G.phase!=='main')return;
-  await doRoll();await sleep(650);
+  await doRoll();await sleep(650);}
+  if(G.mode==='free'){G.mode=null;G.free=0;G.freeCard=null}
   if(!G.devPlayed){await cpuMaybeDev(pi);render();checkWin();if(G.phase!=='main')return}
   G.tradedBy=-1;
-  for(let k=0;k<14;k++){if(Math.random()<AI(pi).skip)break;if(!(await cpuAct(pi)))break;checkWin();render();if(G.phase!=='main')return;await sleep(500)}
+  for(let k=0;k<14;k++){if(rnd()<AI(pi).skip)break;if(!(await cpuAct(pi)))break;checkWin();render();if(G.phase!=='main')return;await sleep(500)}
   await sleep(250);
 }
 
@@ -895,31 +968,32 @@ function startScreen(){
   return ask(`<span class="stt">ハニカム開拓</span>`,[{label:`<div class="stw"><p class="note">島を開拓して10点を目指そう</p><div class="sopp">${[1,2,3].map(i=>`<div>${pFace(i,'pface')}<b>${P[i].name}</b><small>Lv${P[i].lv}</small></div>`).join('')}</div><span class="stb">ゲームスタート</span></div>`,value:1}]);
 }
 async function decideOrder(){
-  const human=!P[0].cpu,rolls=P.map(()=>null);let cand=[0,1,2,3],round=0,lines=[];
+  const human=!P[ME].cpu,rolls=P.map(()=>null);let cand=[0,1,2,3],round=0,lines=[];
   const r2=()=>{const a=1+rand(6),b=1+rand(6);return{a,b,n:a+b}};
-  const row=i=>{const r=rolls[i];return`<div class="orow"><span class="onm">${i?pFace(i,'face'):`<i class="sw" style="background:${P[i].color}"></i>`}${P[i].name}</span><span class="odice">${r?`${r.a}＋${r.b}＝<b>${r.n}</b>`:'…'}</span></div>`};
-  if(human)await ask('順番決め：サイコロを振ろう',[{label:'<span style="margin:auto">サイコロを振る</span>',value:1}]);
+  const row=i=>{const r=rolls[i];return`<div class="orow"><span class="onm">${P[i].cpu?pFace(i,'face'):`<i class="sw" style="background:${P[i].color}"></i>`}${P[i].name}</span><span class="odice">${r?`${r.a}＋${r.b}＝<b>${r.n}</b>`:'…'}</span></div>`};
+  if(human&&!NET)await ask('順番決め：サイコロを振ろう',[{label:'<span style="margin:auto">サイコロを振る</span>',value:1}]);
   while(cand.length>1){round++;cand.forEach(i=>rolls[i]=r2());SFX.dice();
     const mx=Math.max(...cand.map(i=>rolls[i].n));const top=cand.filter(i=>rolls[i].n===mx);
     lines.push(cand.map(i=>`${P[i].name}${rolls[i].n}`).join('・'));
-    if(human){await ask(top.length>1?`同点！ ${top.map(i=>P[i].name).join('と')}で振り直し`:`${P[top[0]].name}が先攻！`,[{label:`<div class="olist">${[0,1,2,3].map(row).join('')}<small class="note" style="text-align:center">タップして${top.length>1?'振り直す':'配置をはじめる'}</small></div>`,value:1}],false);}
+    if(human&&NET){const m=$('modal');m.innerHTML=`<div class="box"><h3>${top.length>1?`同点！ ${top.map(i=>P[i].name).join('と')}で振り直し`:`${P[top[0]].name}が先攻！`}</h3><div class="olist">${[0,1,2,3].map(row).join('')}</div></div>`;m.hidden=false;m.onclick=null;await sleep(2300);m.hidden=true}
+    else if(human){await ask(top.length>1?`同点！ ${top.map(i=>P[i].name).join('と')}で振り直し`:`${P[top[0]].name}が先攻！`,[{label:`<div class="olist">${[0,1,2,3].map(row).join('')}<small class="note" style="text-align:center">タップして${top.length>1?'振り直す':'配置をはじめる'}</small></div>`,value:1}],false);}
     cand=top;}
   log(`順番決め（${lines.join(' ／ ')}）→ ${nm(cand[0])}から時計回り`);
   return cand[0];
 }
 async function gameLoop(){
-  if(!P[0].cpu){await startScreen();drawStatic();await sleep(1500)}
+  if(!P[ME].cpu){drawStatic();await sleep(1500)}
   G.first=await decideOrder();
   const base=[0,1,2,3].map(k=>(G.first+k)%4),order=[...base,...[...base].reverse()];
   for(let k=0;k<8;k++){
     G.cur=order[k];G.round=k<4?1:2;render();
     const pi=G.cur;let v,e;
-    if(P[pi].cpu){await sleep(450);v=SM(pi)?setupPick(pi):bestOf(vSettles(pi,true),x=>scoreV(x,pi)+Math.random()*AI(pi).noise)}else v=await waitHuman('setupV');
+    if(P[pi].cpu){await sleep(450);v=SM(pi)?setupPick(pi):bestOf(vSettles(pi,true),x=>scoreV(x,pi)+rnd()*AI(pi).noise)}else{v=await hin(pi,'setupV',()=>waitHuman('setupV'));if(!(Number.isInteger(v)&&verts[v]&&canSettle(pi,v,true)))v=setupPick(pi)}
     placeSettle(pi,v);G.lastV=v;
     let got=[];
     if(G.round===2)verts[v].hexes.forEach(h=>{const r=hexes[h].res;if(r!=='desert'){P[pi].res[r]++;got.push(RN[r])}});
     render();
-    if(P[pi].cpu){await sleep(300);e=bestOf(vRoads(pi,true),x=>{const E=edges[x],w=E.a===v?E.b:E.a;return Math.max(0,...verts[w].adj.filter(spotFree).map(y=>SM(pi)?scoreV2(y,pi):scoreV(y,pi)))+Math.random()*.2})}else e=await waitHuman('setupE');
+    if(P[pi].cpu){await sleep(300);e=bestOf(vRoads(pi,true),x=>{const E=edges[x],w=E.a===v?E.b:E.a;return Math.max(0,...verts[w].adj.filter(spotFree).map(y=>SM(pi)?scoreV2(y,pi):scoreV(y,pi)))+rnd()*.2})}else{e=await hin(pi,'setupE',()=>waitHuman('setupE'));if(!(Number.isInteger(e)&&edges[e]&&canRoad(pi,e,true)))e=vRoads(pi,true)[0]}
     placeRoad(pi,e);log(`${nm(pi)}が開拓地と道を配置${got.length?'（'+got.join('・')+'を獲得）':''}`);render();
   }
   G.phase='main';G.cur=G.first||0;G.lastV=null;log('配置完了。ゲーム開始！');
@@ -930,17 +1004,82 @@ async function mainLoop(resume){
     if(!resume){G.turnNo++;G.rolled=false;G.devPlayed=false;G.mode=null;G.dice=null}
     resume=false;render();
     checkWin();if(G.phase!=='main')break;
-    if(!P[G.cur].cpu){banner('あなたの番');SFX.turn()}
+    if(!P[G.cur].cpu){if(G.cur===ME){banner('あなたの番');SFX.turn()}}
     save();
-    if(P[G.cur].cpu)await cpuTurn();else await new Promise(r=>humanDone=r);
-    humanDone=null;
+    if(P[G.cur].cpu)await cpuTurn();else await humanTurn(G.cur);
     if(G.phase!=='main')break;
     G.cur=(G.cur+1)%4;
   }
 }
-function newGame(){
-  clearSave();GEN++;setTimeout(()=>{try{drawOpp()}catch(e){}},0);pend=null;humanDone=null;buildBoard();SEED=1+rand(1e6);if(window.__allcpu)drawStatic();else{$('sb').innerHTML='';$('board').classList.toggle('d3',CFG.view==='3d')}
-  const DV=dupVar(CFG.opp);P=PC.map(([n,c],i)=>({lv:i?CFG.opp[i-1]:CFG.lv,var:i?DV[i-1]:0,name:i?CHAR[CFG.opp[i-1]-1].name+(DV[i-1]?['','B','C'][DV[i-1]]:''):n,color:c,cpu:i>0,res:{wood:0,brick:0,sheep:0,wheat:0,ore:0},dev:[],knights:0,roads:15,settles:5,cities:4}));
+const ACTK=new Set(['roll','build','free','freeX','buy','dev','bank','offer','end']);
+async function humanTurn(pi){
+  for(;;){TW=pi;render();
+    const e=await take(x=>(x.s===pi&&ACTK.has(x.k))||(x.k==='cpu'&&x.v===pi));TW=-1;
+    if(e.k==='cpu'){toCpu(pi);render();await cpuTurn(true);return}
+    if(e.s===ME)INF=Math.max(0,INF-1);
+    let done=false;try{done=await act(pi,e)}catch(x){if(x==='abort')throw x;console.error(x)}
+    if(done||G.phase!=='main')return;
+  }
+}
+const cleanR=o=>{const z={};R.forEach(r=>{const n=o&&o[r];z[r]=Number.isInteger(n)&&n>0&&n<20?n:0});return z};
+async function act(pi,e){
+  const p=P[pi],v=e.v||{},me=pi===ME;
+  switch(e.k){
+  case 'end':if(!G.rolled||G.mode==='robber')return false;G.mode=null;G.free=0;G.freeCard=null;return true;
+  case 'roll':if(G.rolled)return false;await doRoll();break;
+  case 'build':{if(!G.rolled||G.mode==='free')return false;const x=v.x;
+    if(v.t==='settle'){if(!(verts[x]&&canSettle(pi,x,false)&&p.settles&&has(p,COST.settle)))return false;pay(p,COST.settle);placeSettle(pi,x);log(`${nm(pi)}が開拓地を建設`)}
+    else if(v.t==='city'){if(!(verts[x]&&verts[x].owner===pi&&!verts[x].city&&p.cities&&has(p,COST.city)))return false;pay(p,COST.city);placeCity(pi,x);log(`${nm(pi)}が都市を建設`)}
+    else if(v.t==='road'){if(!(edges[x]&&p.roads&&canRoad(pi,x,false)&&has(p,COST.road)))return false;pay(p,COST.road);placeRoad(pi,x);log(`${nm(pi)}が道を建設`)}
+    else return false;
+    G.mode=null;SFX.build();break}
+  case 'free':{if(G.mode!=='free'||!(edges[v.x]&&p.roads&&canRoad(pi,v.x,false)))return false;placeRoad(pi,v.x);log(`${nm(pi)}が無料で道を建設`);G.free--;G.freeCard=null;if(!G.free||!p.roads||!vRoads(pi,false).length)G.mode=null;break}
+  case 'freeX':{if(!(G.mode==='free'&&G.freeCard&&G.free===2))return false;const fc=G.freeCard;p.dev.push(fc.card);G.played=(G.played||[]).filter(x=>x!==fc.ent);G.devPlayed=false;G.mode=null;G.free=0;G.freeCard=null;log(`${nm(pi)}が「街道建設」の使用を取り消した`);break}
+  case 'buy':{if(!G.rolled||G.mode==='free'||!G.deck.length||!has(p,COST.dev))return false;buyDev(pi);if(me){SFX.build();revealCard(p.dev[p.dev.length-1].t)}break}
+  case 'dev':{const d=p.dev[v.i];if(!d||d.t==='vp'||G.devPlayed||d.turn>=G.turnNo||G.mode==='free'||!devOk(pi,d.t,v.pre))return false;await playDev(pi,v.i,v.pre);break}
+  case 'bank':{if(!G.rolled||!R.includes(v.give)||!R.includes(v.get)||v.give===v.get)return false;const k=rate(pi,v.give);if(p.res[v.give]<k||bank(v.get)<1)return false;
+    p.res[v.give]-=k;p.res[v.get]++;log(`${nm(pi)}が${RN[v.give]}${k}枚を${RN[v.get]}1枚に交換`);if(me){T.msg='交換しました';if(tradeOpen())drawTrade()}break}
+  case 'offer':{if(!G.rolled)return false;await doOffer(pi,v);break}
+  default:return false}
+  after();return false;
+}
+const tradeOpen=()=>!$('modal').hidden&&!!$('modal').querySelector('.tabs');
+async function doOffer(pi,v){
+  const p=P[pi],gv=cleanR(v.gv),wv=cleanR(v.wv),me=pi===ME,sum=o=>R.reduce((a,r)=>a+o[r],0),desc=o=>R.filter(r=>o[r]).map(r=>RN[r]+o[r]).join('・');
+  if(!sum(gv)||!sum(wv)||R.some(r=>gv[r]>p.res[r]||(gv[r]&&wv[r])))return;
+  const res=m=>{if(me){T.msg=m;if(tradeOpen())drawTrade()}};
+  const cpus=shuffle([0,1,2,3].filter(i=>i!==pi&&P[i].cpu));
+  const who=cpus.find(ci=>cpuAcceptM(ci,gv,wv,pi));
+  if(who!==undefined){exchange(pi,who,gv,wv);log(`${nm(pi)}と${nm(who)}が交換：${desc(gv)} ⇄ ${desc(wv)}`);say(who,'accept');if(me){T.gv=Z();T.wv=Z()}res(`${P[who].name}が応じてくれました`);return}
+  if(cpus.length)say(cpus[rand(cpus.length)],'refuse');
+  const hs=[0,1,2,3].filter(i=>i!==pi&&!P[i].cpu);
+  if(!hs.length){res(vp(pi,false)>=8?'リードしているので誰も応じません':cpus.some(ci=>R.every(r=>wv[r]<=P[ci].res[r]))?'どのCPUも応じませんでした。出す量を増やすと応じるかも':'その資源を持っているCPUがいないようです');return}
+  G.oc=(G.oc||0)+1;const oid=G.turnNo+'-'+G.oc;G.offer={pi,gv,wv,oid,to:hs};
+  res(cpus.length?'CPUは断りました。ほかの人の返事を待っています…':'ほかの人の返事を待っています…');render();
+  if(hs.includes(ME))replyUI(G.offer);
+  const left=new Set(hs);let win=-1,x=false;
+  while(left.size){const e=await take(q=>(q.v&&q.v.oid===oid&&((q.k==='reply'&&left.has(q.s))||(q.k==='offerX'&&q.s===pi)))||(q.k==='cpu'&&left.has(q.v)));
+    if(e.k==='offerX'){x=true;break}
+    if(e.k==='cpu'){toCpu(e.v);left.delete(e.v);continue}
+    left.delete(e.s);if(e.v.ok&&R.every(r=>wv[r]<=P[e.s].res[r])&&R.every(r=>gv[r]<=p.res[r])){win=e.s;break}}
+  G.offer=null;{const m=$('modal');if(!m.hidden&&m.dataset.oid===oid){m.hidden=true;m.onclick=null;m.dataset.oid=''}}
+  if(win>=0){exchange(pi,win,gv,wv);log(`${nm(pi)}と${nm(win)}が交換：${desc(gv)} ⇄ ${desc(wv)}`);if(me){T.gv=Z();T.wv=Z()}res(`${P[win].name}が応じてくれました`);if(win===ME)notice(`${P[pi].name}との交換が成立しました`)}
+  else res(x?'提案を取り下げました':'誰も応じませんでした');
+}
+function replyUI(o){
+  const m=$('modal'),can=R.every(r=>P[ME].res[r]>=o.wv[r]),desc=x=>R.filter(r=>x[r]).map(r=>`<span class="ri">${icon(r)}${RN[r]}×${x[r]}</span>`).join('');
+  m.innerHTML=`<div class="box"><div class="sp"><span class="sw big" style="background:${P[o.pi].color}"></span><div><h3>${P[o.pi].name}からの交換提案</h3></div></div>
+  <div class="offer"><div><p class="lab">あなたがもらう</p>${desc(o.gv)}</div><div><p class="lab">あなたが出す</p>${desc(o.wv)}</div></div>
+  <button class="go" data-y ${can?'':'disabled'}>${can?'受ける':'その資源を持っていません'}</button><button class="close" data-n>断る</button></div>`;
+  m.hidden=false;m.dataset.oid=o.oid;SFX.turn();
+  m.onclick=e=>{const y=e.target.closest('[data-y]'),n=e.target.closest('[data-n]');if((y&&!y.disabled)||n){m.hidden=true;m.onclick=null;m.dataset.oid='';emit({s:ME,k:'reply',v:{oid:o.oid,ok:!!y}})}};
+}
+function newGame(o){
+  if(!o)clearSave();GEN++;Q=[];WT=[];INF=0;TW=-1;WAIT=null;
+  if(o){ME=o.me;RNG=rng(o.seed>>>0||1)}else{ME=0;NET=null;RNG=Math.random}
+  setTimeout(()=>{try{drawOpp()}catch(e){}},0);pend=null;humanDone=null;buildBoard();SEED=1+rand(1e6);if(window.__allcpu)drawStatic();else{$('sb').innerHTML='';$('board').classList.toggle('d3',CFG.view==='3d')}
+  if(o){const cl=o.seats.map(x=>x.cpu?x.lv:0),dv=dupVar(cl);P=o.seats.map((x,i)=>({lv:x.cpu?x.lv:0,var:x.cpu?dv[i]:0,name:x.cpu?CHAR[x.lv-1].name+(dv[i]?['','B','C'][dv[i]]:''):x.name,color:PC[i][1],cpu:!!x.cpu,res:{wood:0,brick:0,sheep:0,wheat:0,ore:0},dev:[],knights:0,roads:15,settles:5,cities:4}))}
+  else{const DV=dupVar(CFG.opp);P=PC.map(([n,c],i)=>({lv:i?CFG.opp[i-1]:CFG.lv,var:i?DV[i-1]:0,name:i?CHAR[CFG.opp[i-1]-1].name+(DV[i-1]?['','B','C'][DV[i-1]]:''):n,color:c,cpu:i>0,res:{wood:0,brick:0,sheep:0,wheat:0,ore:0},dev:[],knights:0,roads:15,settles:5,cities:4}))}
   G={played:[],phase:'setup',cur:0,turnNo:0,rolled:false,devPlayed:false,dice:null,lr:-1,la:-1,mode:null,free:0,lastV:null,round:1,
      robber:hexes.findIndex(h=>h.res==='desert'),
      deck:shuffle([...Array(14).fill('knight'),...Array(5).fill('vp'),'road','road','plenty','plenty','mono','mono'])};
@@ -955,32 +1094,32 @@ function ask(title,opts,cancel){return new Promise(res=>{
   m.onclick=e=>{if(cancel&&e.target.closest('[data-cancel]')){m.hidden=true;m.onclick=null;return res('__x')}const b=e.target.closest('[data-i]');if(!b)return;m.hidden=true;m.onclick=null;res(opts[+b.dataset.i].value)};
 })}
 const askRes=(t,fromBank,cancel)=>{const rs=R.filter(r=>!fromBank||bank(r)>0);return rs.length?ask(t,rs.map(r=>({label:`<span class="ri">${icon(r)}${RN[r]}</span>${fromBank?`<small style="margin-left:auto;font-weight:500">銀行に${bank(r)}枚</small>`:''}`,value:r})),cancel?'やめる（カードは使わない）':false):Promise.resolve(null)};
-function humanDiscard(n){return new Promise(res=>{
+function humanDiscard(pi,n){if(n===undefined){n=pi;pi=ME}return new Promise(res=>{
   const sel={wood:0,brick:0,sheep:0,wheat:0,ore:0},tot=()=>R.reduce((s,r)=>s+sel[r],0),m=$('modal');
-  const draw=()=>{m.innerHTML=`<div class="box"><h3>${n}枚捨ててください</h3><p>手札が8枚以上あるため、半分を捨てます（ルールなので取り消しはできません）。</p>${R.map(r=>`<div class="row"><span class="ri">${icon(r)}${RN[r]}（残り${P[0].res[r]-sel[r]}）</span><span><button data-d="${r}" data-k="-1" aria-label="減らす">−</button><b>${sel[r]}</b><button data-d="${r}" data-k="1" aria-label="増やす">＋</button></span></div>`).join('')}<button class="go" data-ok ${tot()===n?'':'disabled'}>捨てる（${tot()}/${n}）</button></div>`};
-  draw();m.hidden=false;
+  const draw=()=>{m.innerHTML=`<div class="box"><h3>${n}枚捨ててください</h3><p>手札が8枚以上あるため、半分を捨てます（ルールなので取り消しはできません）。</p>${R.map(r=>`<div class="row"><span class="ri">${icon(r)}${RN[r]}（残り${P[pi].res[r]-sel[r]}）</span><span><button data-d="${r}" data-k="-1" aria-label="減らす">−</button><b>${sel[r]}</b><button data-d="${r}" data-k="1" aria-label="増やす">＋</button></span></div>`).join('')}<button class="go" data-ok ${tot()===n?'':'disabled'}>捨てる（${tot()}/${n}）</button></div>`};
+  draw();m.hidden=false;m.dataset.hin=1;
   m.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.dataset.d){const r=b.dataset.d,k=+b.dataset.k,v=sel[r]+k;if(v>=0&&v<=P[0].res[r]&&(k<0||tot()<n))sel[r]=v;draw()}
-    else if(b.hasAttribute('data-ok')){pay(P[0],sel);m.hidden=true;m.onclick=null;log(`${nm(0)}が${n}枚捨てた`);render();res()}};
+    if(b.dataset.d){const r=b.dataset.d,k=+b.dataset.k,v=sel[r]+k;if(v>=0&&v<=P[pi].res[r]&&(k<0||tot()<n))sel[r]=v;draw()}
+    else if(b.hasAttribute('data-ok')){m.hidden=true;m.onclick=null;res({...sel})}};
 })}
 const Z=()=>({wood:0,brick:0,sheep:0,wheat:0,ore:0});
 const T={tab:'bank',give:null,get:null,gv:Z(),wv:Z(),msg:''};
 function openTrade(){Object.assign(T,{give:null,get:null,gv:Z(),wv:Z(),msg:''});drawTrade();$('modal').hidden=false}
 function drawTrade(){
-  const m=$('modal'),p=P[0];
-  const chips=key=>R.map(r=>`<button class="rc ${T[key]===r?'on':''}" data-t="${key}" data-r="${r}">${icon(r)}${RN[r]}${key==='give'?`<small>${T.tab==='bank'?rate(0,r)+':1<br>':''}${p.res[r]}枚</small>`:T.tab==='bank'?`<small>残${bank(r)}</small>`:''}</button>`).join('');
+  const m=$('modal'),p=P[ME];
+  const chips=key=>R.map(r=>`<button class="rc ${T[key]===r?'on':''}" data-t="${key}" data-r="${r}">${icon(r)}${RN[r]}${key==='give'?`<small>${T.tab==='bank'?rate(ME,r)+':1<br>':''}${p.res[r]}枚</small>`:T.tab==='bank'?`<small>残${bank(r)}</small>`:''}</button>`).join('');
   const step=k=>`<span class="step"><button data-s="${k}" data-k="-1" aria-label="減らす">−</button><b>${T[k]}</b><button data-s="${k}" data-k="1" aria-label="増やす">＋</button></span>`;
   let body;
   if(T.tab==='bank'){
-    const k=T.give?rate(0,T.give):0,ok=T.give&&T.get&&T.give!==T.get&&p.res[T.give]>=k&&bank(T.get)>0;
+    const k=T.give?rate(ME,T.give):0,ok=!INF&&!G.offer&&T.give&&T.get&&T.give!==T.get&&p.res[T.give]>=k&&bank(T.get)>0;
     body=`<p class="lab">出す資源</p><div class="chips">${chips('give')}</div><p class="lab">もらう資源</p><div class="chips">${chips('get')}</div><button class="go" data-act="bank" ${ok?'':'disabled'}>${T.give?RN[T.give]+k+'枚':'—'} → ${T.get?RN[T.get]+'1枚':'—'} で交換</button>`;
   }else{
-    const tg=R.reduce((s,r)=>s+T.gv[r],0),tw=R.reduce((s,r)=>s+T.wv[r],0),ok=tg>0&&tw>0&&R.every(r=>T.gv[r]<=p.res[r]);
+    const tg=R.reduce((s,r)=>s+T.gv[r],0),tw=R.reduce((s,r)=>s+T.wv[r],0),ok=!INF&&!G.offer&&tg>0&&tw>0&&R.every(r=>T.gv[r]<=p.res[r]);
     const st=(k,r)=>`<span class="step"><button data-m="${k}" data-r="${r}" data-k="-1" aria-label="減らす">−</button><b>${T[k][r]}</b><button data-m="${k}" data-r="${r}" data-k="1" aria-label="増やす">＋</button></span>`;
     const desc=o=>R.filter(r=>o[r]).map(r=>RN[r]+o[r]).join('・')||'—';
-    body=`<p class="hint">複数の資源を組み合わせて提案できます。CPUは自分に得な条件なら応じます。</p><div class="trow th"><span></span><span>出す</span><span>もらう</span></div>${R.map(r=>`<div class="trow"><span class="ri">${icon(r)}<span>${RN[r]}<small>所持${p.res[r]}</small></span></span>${st('gv',r)}${st('wv',r)}</div>`).join('')}<p class="sum">${desc(T.gv)} → ${desc(T.wv)}</p><button class="go" data-act="offer" ${ok?'':'disabled'}>CPUに提案する</button>`;
+    body=`<p class="hint">複数の資源を組み合わせて提案できます。${NET?'CPUは得な条件なら応じ、人には受けるか断るかを聞きます。':'CPUは自分に得な条件なら応じます。'}</p><div class="trow th"><span></span><span>出す</span><span>もらう</span></div>${R.map(r=>`<div class="trow"><span class="ri">${icon(r)}<span>${RN[r]}<small>所持${p.res[r]}</small></span></span>${st('gv',r)}${st('wv',r)}</div>`).join('')}<p class="sum">${desc(T.gv)} → ${desc(T.wv)}</p>${G.offer&&G.offer.pi===ME?`<button class="close" data-act="offerX">提案を取り下げる</button>`:`<button class="go" data-act="offer" ${ok?'':'disabled'}>${NET?'みんなに提案する':'CPUに提案する'}</button>`}`;
   }
-  m.innerHTML=`<div class="box"><div class="tabs"><button data-tab="bank" class="${T.tab==='bank'?'on':''}">銀行・港</button><button data-tab="cpu" class="${T.tab==='cpu'?'on':''}">CPUと交渉</button></div>${body}<p class="msg">${T.msg}</p><button class="close" data-act="close">閉じる</button></div>`;
+  m.innerHTML=`<div class="box"><div class="tabs"><button data-tab="bank" class="${T.tab==='bank'?'on':''}">銀行・港</button><button data-tab="cpu" class="${T.tab==='cpu'?'on':''}">${NET?'ほかの人と交渉':'CPUと交渉'}</button></div>${body}<p class="msg">${T.msg}</p><button class="close" data-act="close">閉じる</button></div>`;
   m.onclick=e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.tab){T.tab=b.dataset.tab;T.msg='';return drawTrade()}
@@ -989,23 +1128,18 @@ function drawTrade(){
       const v=T[k][r]+d;if(v>=0&&(d<0||(k==='gv'?v<=p.res[r]&&tot<8:tot<6))){T[k][r]=v;if(v>0)T[o][r]=0}T.msg='';return drawTrade()}
     const a=b.dataset.act;
     if(a==='close'){m.hidden=true;m.onclick=null;render();save();return}
-    if(a==='bank'){const k=rate(0,T.give);P[0].res[T.give]-=k;P[0].res[T.get]++;log(`${nm(0)}が${RN[T.give]}${k}枚を${RN[T.get]}1枚に交換`);T.msg='交換しました';render();return drawTrade()}
-    if(a==='offer'){
-      const who=shuffle([1,2,3]).find(ci=>cpuAcceptM(ci,T.gv,T.wv)),desc=o=>R.filter(r=>o[r]).map(r=>RN[r]+o[r]).join('・');
-      if(who!==undefined){R.forEach(r=>{P[0].res[r]+=T.wv[r]-T.gv[r];P[who].res[r]+=T.gv[r]-T.wv[r]});log(`${nm(0)}と${nm(who)}が交換：${desc(T.gv)} ⇄ ${desc(T.wv)}`);say(who,'accept');T.msg=`${P[who].name}が応じてくれました`;T.gv=Z();T.wv=Z()}
-      else{say(1+rand(3),'refuse')}
-      if(who!==undefined){}else if(vp(0,false)>=8)T.msg='リードしているので誰も応じません';
-      else{const holders=[1,2,3].filter(ci=>R.every(r=>T.wv[r]<=P[ci].res[r]));T.msg=holders.length?'どのCPUも応じませんでした。出す量を増やすと応じるかも':'その資源を持っているCPUがいないようです'}
-      render();drawTrade();
+    if(a==='bank'){myEmit('bank',{give:T.give,get:T.get});T.msg='';return drawTrade()}
+    if(a==='offerX'){if(G.offer&&G.offer.pi===ME)emit({s:ME,k:'offerX',v:{oid:G.offer.oid}});return}
+    if(a==='offer'){T.msg='';myEmit('offer',{gv:{...T.gv},wv:{...T.wv}});drawTrade();
     }
   };
 }
 function showWin(){
-  clearSave();SFX.win();confetti(G.winner===0);
+  if(!NET)clearSave();SFX.win();confetti(G.winner===ME);
   const m=$('modal'),w=G.winner;
-  const top=w===0?[1,2,3].sort((a,b)=>P[b].lv-P[a].lv)[0]:w,lk=w===0?'lose':'win';
-  m.innerHTML=`<div class="box"><h3>${w===0?'あなたの勝ち！':P[w].name+'の勝ち'}</h3><div class="wq">${pFace(top,'wface')}<p><b>${P[top].name}</b>「${CHAR[P[top].lv-1].lines[lk]}」</p></div><div class="final">${P.map((p,i)=>`<div><i class="sw" style="background:${p.color}"></i>${p.name}<b>${vp(i,false)}点</b></div>`).join('')}</div><button class="go" data-act="new">もう一度遊ぶ</button><button class="close" data-act="x">盤面を見る</button></div>`;
-  m.hidden=false;m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.hidden=true;m.onclick=null;if(b.dataset.act==='new')newGame()};
+  const top=P[w].cpu?w:[0,1,2,3].filter(i=>P[i].cpu).sort((a,b)=>P[b].lv-P[a].lv)[0],lk=P[w].cpu?'win':'lose';
+  m.innerHTML=`<div class="box"><h3>${w===ME?'あなたの勝ち！':P[w].name+'の勝ち'}</h3>${top!=null?`<div class="wq">${pFace(top,'wface')}<p><b>${P[top].name}</b>「${CHAR[P[top].lv-1].lines[lk]}」</p></div>`:''}<div class="final">${P.map((p,i)=>`<div><i class="sw" style="background:${p.color}"></i>${p.name}<b>${vp(i,false)}点</b></div>`).join('')}</div>${!NET?`<button class="go" data-act="new">もう一度遊ぶ</button>`:NET.host?`<button class="go" data-act="again">もう一度（同じメンバー）</button>`:`<p class="note" style="text-align:center">ホストが次の対戦を始めるのを待っています</p>`}<button class="close" data-act="menu">メニューへ</button><button class="close" data-act="x">盤面を見る</button></div>`;
+  m.hidden=false;m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.hidden=true;m.onclick=null;const a=b.dataset.act;if(a==='new')newGame();else if(a==='again'&&NET&&NET.host)hostStart();else if(a==='menu'){if(NET)leaveNet();GEN++;showTitle('menu')}};
 }
 
 /* ---- drawing ---- */
@@ -1021,7 +1155,7 @@ function spots(x,y,r){
     if(Math.hypot(dx,dy-4)<23)continue;
     o.push([x+dx,y+dy]);
   }
-  return shuffle(o).sort(()=>r()-.5);
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o;
 }
 const tree=(px,py,s)=>`<ellipse cx="${f1(px+2*s)}" cy="${f1(py+1)}" rx="${f1(7*s)}" ry="${f1(2.2*s)}" fill="#0004"/><rect x="${f1(px-1.2*s)}" y="${f1(py-4*s)}" width="${f1(2.4*s)}" height="${f1(5*s)}" fill="#5a3a1e"/><path d="M${f1(px)} ${f1(py-21*s)}L${f1(px+8*s)} ${f1(py-3*s)}H${f1(px-8*s)}Z" fill="#33803a"/><path d="M${f1(px)} ${f1(py-21*s)}L${f1(px+8*s)} ${f1(py-3*s)}H${f1(px)}Z" fill="#1b5021"/><path d="M${f1(px)} ${f1(py-27*s)}L${f1(px+5.6*s)} ${f1(py-12*s)}H${f1(px-5.6*s)}Z" fill="#46a04a"/><path d="M${f1(px)} ${f1(py-27*s)}L${f1(px+5.6*s)} ${f1(py-12*s)}H${f1(px)}Z" fill="#256b2c"/>`;
 const peak=(px,py,s)=>`<path d="M${f1(px-14*s)} ${f1(py+5)}L${f1(px)} ${f1(py-20*s)}L${f1(px)} ${f1(py+5)}Z" fill="#c3c7d0"/><path d="M${f1(px)} ${f1(py-20*s)}L${f1(px+14*s)} ${f1(py+5)}H${f1(px)}Z" fill="#5d6372"/><path d="M${f1(px-5*s)} ${f1(py-12.5*s)}L${f1(px)} ${f1(py-20*s)}L${f1(px+5*s)} ${f1(py-12.5*s)}L${f1(px+2*s)} ${f1(py-14*s)}L${f1(px)} ${f1(py-11*s)}L${f1(px-2.5*s)} ${f1(py-14*s)}Z" fill="#fff"/>`;
@@ -1127,7 +1261,7 @@ function drawBoard(){
   o.push(`<polygon points="${hp(RH.x,RH.y,S*.96)}" fill="#000" fill-opacity=".38" pointer-events="none"/>`);
   if(G.flash&&Date.now()-G.flash.at<1800){const el=Date.now()-G.flash.at;G.flash.h.forEach(h=>{const H=hexes[h];o.push(`<polygon class="flash" style="animation-delay:-${el}ms" points="${hp(H.x,H.y,S*.9)}"/>`)})}
   edges.forEach(E=>{if(E.owner===null)return;const c=P[E.owner].color;o.push(`<line ${seg(E,.15)} stroke="#0006" stroke-width="11.5" stroke-linecap="round" transform="translate(1.5 2.5)"/><line ${seg(E,.15)} stroke="#fff" stroke-opacity=".85" stroke-width="15" stroke-linecap="round"/><line ${seg(E,.15)} stroke="#1c1612" stroke-width="12" stroke-linecap="round"/><line ${seg(E,.15)} stroke="${c}" stroke-width="8.5" stroke-linecap="round"${an('e'+edges.indexOf(E))>=0?` pathLength="1" class="grow" style="animation-delay:-${an('e'+edges.indexOf(E))}ms"`:''}/><line ${seg(E,.18)} stroke="#fff" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round" transform="translate(-.8 -1.2)"/>`)});
-  verts.map((V,i)=>i).filter(i=>verts[i].owner!==null).sort((a,b)=>verts[a].y-verts[b].y).forEach(i=>{const V=verts[i],a=an('v'+i),by=V.y+9;const PS=V.city?1.55:1.6;let inner=`<g transform="translate(${f1(V.x)} ${f1(by)}) scale(${PS} ${f1(PS*K3())}) translate(${f1(-V.x)} ${f1(-by)})"><g class="halo">${piece(V,'#fff')}</g>${piece(V,P[V.owner].color)}</g>`;if(V.owner===0&&G.hit&&now-G.hit.at<1400&&V.hexes.some(h=>G.hit.h.includes(h)))inner=`<g class="bnc" style="animation-delay:-${now-G.hit.at}ms">${inner}</g>`;inner=`<g data-pv="${i}">${inner}</g>`;o.push(a>=0?`<g class="drop" style="animation-delay:-${a}ms">${inner}</g>`:inner)});
+  verts.map((V,i)=>i).filter(i=>verts[i].owner!==null).sort((a,b)=>verts[a].y-verts[b].y).forEach(i=>{const V=verts[i],a=an('v'+i),by=V.y+9;const PS=V.city?1.55:1.6;let inner=`<g transform="translate(${f1(V.x)} ${f1(by)}) scale(${PS} ${f1(PS*K3())}) translate(${f1(-V.x)} ${f1(-by)})"><g class="halo">${piece(V,'#fff')}</g>${piece(V,P[V.owner].color)}</g>`;if(V.owner===ME&&G.hit&&now-G.hit.at<1400&&V.hexes.some(h=>G.hit.h.includes(h)))inner=`<g class="bnc" style="animation-delay:-${now-G.hit.at}ms">${inner}</g>`;inner=`<g data-pv="${i}">${inner}</g>`;o.push(a>=0?`<g class="drop" style="animation-delay:-${a}ms">${inner}</g>`:inner)});
   const rob=$('rob'),rx=RH.x+26,ry=RH.y+4;rob.style.transform=`translate(${f1(rx)}px,${f1(ry)}px)`;$('robi').setAttribute('transform',`scale(1.15 ${f1(1.15*K3())})`);
   if(lastRob!==G.robber){const ri=$('robi').firstElementChild;if(lastRob>=0&&ri){ri.classList.remove('hop');void ri.getBoundingClientRect();ri.classList.add('hop')}else rob.style.transition='none';if(lastRob<0)requestAnimationFrame(()=>rob.style.transition='');lastRob=G.robber}
   if(G.hit&&now-G.hit.at<2200){const el=now-G.hit.at,dl=`style="animation-delay:-${el}ms"`;
@@ -1135,15 +1269,15 @@ function drawBoard(){
       for(let k=0;k<7;k++){const a=k/7*Math.PI*2+h,rr=26+(k%3)*7;o.push(`<path class="spk" style="animation-delay:${-el+k*90}ms" d="M${f1(H.x+Math.cos(a)*rr)} ${f1(H.y+Math.sin(a)*rr-6)}l1.6 3.8l3.8 1.6l-3.8 1.6l-1.6 3.8l-1.6 -3.8l-3.8 -1.6l3.8 -1.6z"/>`)}});
     G.hit.blk.forEach(h=>{const H=hexes[h];o.push(`<g class="blk" ${dl}><circle cx="${H.x}" cy="${H.y+4}" r="21" fill="none" stroke="#ff4d4d" stroke-width="3.5"/><path d="M${H.x-13} ${H.y-9}l26 26" stroke="#ff4d4d" stroke-width="3.5"/><text x="${H.x}" y="${H.y-24}" class="blkt">盗賊が邪魔！</text></g>`)});}
   const k=pend&&pend.kind;let hv=[],hc=[],he=[];
-  if(k==='setupV')hv=vSettles(0,true);
-  if(k==='setupE')he=vRoads(0,true);
-  if(G.phase==='main'&&G.cur===0&&!pend){
-    if(G.mode==='settle')hv=vSettles(0,false);
-    if(G.mode==='city')hc=vCities(0);
-    if(G.mode==='road'||G.mode==='free')he=vRoads(0,false);
+  if(k==='setupV')hv=vSettles(ME,true);
+  if(k==='setupE')he=vRoads(ME,true);
+  if(G.phase==='main'&&G.cur===ME&&TW===ME&&!INF&&!pend){
+    if(G.mode==='settle')hv=vSettles(ME,false);
+    if(G.mode==='city')hc=vCities(ME);
+    if(G.mode==='road'||G.mode==='free')he=vRoads(ME,false);
   }
   he.forEach(e=>o.push(`<line class="hle" ${seg(edges[e],.2)}/><line data-e="${e}" ${seg(edges[e],.2)} stroke="transparent" stroke-width="22" stroke-linecap="round"/>`));
-  if(CFG.hint&&hv.length>3){[...hv].sort((a,b)=>scoreV(b,0)-scoreV(a,0)).slice(0,3).forEach(v=>{const V=verts[v];o.push(`<path class="star" d="M${f1(V.x)} ${f1(V.y-27)}l2.9 5.9l6.5 .9l-4.7 4.6l1.1 6.4l-5.8 -3.1l-5.8 3.1l1.1 -6.4l-4.7 -4.6l6.5 -.9z"/>`)})}
+  if(CFG.hint&&hv.length>3){[...hv].sort((a,b)=>scoreV(b,ME)-scoreV(a,ME)).slice(0,3).forEach(v=>{const V=verts[v];o.push(`<path class="star" d="M${f1(V.x)} ${f1(V.y-27)}l2.9 5.9l6.5 .9l-4.7 4.6l1.1 6.4l-5.8 -3.1l-5.8 3.1l1.1 -6.4l-4.7 -4.6l6.5 -.9z"/>`)})}
   hv.forEach(v=>{const V=verts[v];o.push(`<circle class="hl" cx="${f1(V.x)}" cy="${f1(V.y)}" r="9"/><circle data-v="${v}" cx="${f1(V.x)}" cy="${f1(V.y)}" r="23" fill="transparent"/>`)});
   hc.forEach(v=>{const V=verts[v];o.push(`<circle class="hlr" cx="${f1(V.x)}" cy="${f1(V.y)}" r="16"/><circle data-v="${v}" cx="${f1(V.x)}" cy="${f1(V.y)}" r="18" fill="transparent"/>`)});
   if(k==='robber')hexes.forEach((H,i)=>{if(i!==G.robber)o.push(`<polygon class="hlh" data-h="${i}" points="${hp(H.x,H.y,S*.84)}"/>`)});
@@ -1159,8 +1293,8 @@ document.querySelectorAll('[data-cost]').forEach(el=>{el.innerHTML=costHTML(COST
 
 function render(){
   drawBoard();
-  $('pl').innerHTML=P.map((p,i)=>`<div class="pc ${G.cur===i&&G.phase!=='over'?'cur':''}${vpd[i]&&Date.now()-vpd[i].at<1800?(vpd[i].d>0?' vup':' vdn'):''}" style="--pc:${p.color}"><div class="pn">${i?pFace(i,"face"):`<i class="sw" style="background:${p.color}"></i>`}<span class="pnm">${p.name}</span>${i?`<span class="lvb">Lv${p.lv}</span>`:""}${i?`<i class="sw sd" style="background:${p.color}"></i>`:""}</div><div class="pv" data-h="">${vp(i,i!==0)}<small>点</small>${vpd[i]&&Date.now()-vpd[i].at<1800?`<em class="vpb ${vpd[i].d>0?'up':'dn'}" style="animation-delay:-${Date.now()-vpd[i].at}ms">${vpd[i].d>0?'+':'−'}${Math.abs(vpd[i].d)}</em>`:''}<span class="bar"><i style="width:${Math.min(100,vp(i,i!==0)*10)}%;background:${p.color}"></i></span></div><div class="ps">手札${cnt(p)}・発展${p.dev.length}</div><div class="ps">騎士${p.knights}・道${roadLen(i)}</div><div class="mini"><span>手札<b>${cnt(p)}</b></span><span>発展<b>${p.dev.length}</b></span></div>${REVEAL&&i>0?`<div class="hand">${R.map(r=>`<span><i class="sw" style="background:${RC[r]}"></i>${p.res[r]}</span>`).join('')}</div>${p.dev.length?`<div class="ps dv">${p.dev.map(d=>DN[d.t]).join('・')}</div>`:''}`:''}${G.lastProd&&G.dice&&G.lastProd.key===G.turnNo+':'+G.dice.join()&&Object.keys(G.lastProd.g[i]||{}).length&&Date.now()-(G.lastProdAt||0)<4000?`<div class="gainb">${Object.entries(G.lastProd.g[i]).map(([r,k])=>`<span>${icon(r)}${k}</span>`).join('')}</div>`:''}<div class="tags">${G.lr===i?'<span>最長路</span>':''}${G.la===i?'<span>騎士王</span>':''}</div></div>`).join('');
-  const p=P[0],my=G.phase==='main'&&G.cur===0&&!pend&&G.mode!=='robber',r=G.rolled,fr=G.mode==='free';
+  $('pl').innerHTML=P.map((p,i)=>`<div class="pc ${G.cur===i&&G.phase!=='over'?'cur':''}${vpd[i]&&Date.now()-vpd[i].at<1800?(vpd[i].d>0?' vup':' vdn'):''}" style="--pc:${p.color}"><div class="pn">${p.cpu?pFace(i,"face"):`<i class="sw" style="background:${p.color}"></i>`}<span class="pnm">${p.name}</span>${p.cpu?`<span class="lvb">Lv${p.lv}</span>`:""}${p.cpu?`<i class="sw sd" style="background:${p.color}"></i>`:""}</div><div class="pv" data-h="">${vp(i,i!==ME)}<small>点</small>${vpd[i]&&Date.now()-vpd[i].at<1800?`<em class="vpb ${vpd[i].d>0?'up':'dn'}" style="animation-delay:-${Date.now()-vpd[i].at}ms">${vpd[i].d>0?'+':'−'}${Math.abs(vpd[i].d)}</em>`:''}<span class="bar"><i style="width:${Math.min(100,vp(i,i!==ME)*10)}%;background:${p.color}"></i></span></div><div class="ps">手札${cnt(p)}・発展${p.dev.length}</div><div class="ps">騎士${p.knights}・道${roadLen(i)}</div><div class="mini"><span>手札<b>${cnt(p)}</b></span><span>発展<b>${p.dev.length}</b></span></div>${REVEAL&&!NET&&p.cpu?`<div class="hand">${R.map(r=>`<span><i class="sw" style="background:${RC[r]}"></i>${p.res[r]}</span>`).join('')}</div>${p.dev.length?`<div class="ps dv">${p.dev.map(d=>DN[d.t]).join('・')}</div>`:''}`:''}${G.lastProd&&G.dice&&G.lastProd.key===G.turnNo+':'+G.dice.join()&&Object.keys(G.lastProd.g[i]||{}).length&&Date.now()-(G.lastProdAt||0)<4000?`<div class="gainb">${Object.entries(G.lastProd.g[i]).map(([r,k])=>`<span>${icon(r)}${k}</span>`).join('')}</div>`:''}<div class="tags">${NET&&i===ME?'<span class="me">あなた</span>':''}${NET&&NET.off&&NET.off[i]?'<span class="off">接続待ち</span>':''}${G.lr===i?'<span>最長路</span>':''}${G.la===i?'<span>騎士王</span>':''}</div></div>`).join('');
+  const p=P[ME],my=G.phase==='main'&&G.cur===ME&&TW===ME&&!INF&&!G.offer&&!pend&&G.mode!=='robber',r=G.rolled,fr=G.mode==='free';
   const now=Date.now();let up=false;
   if(prevRes&&prevP===P)R.forEach(x=>{const d=p.res[x]-prevRes[x];if(d){delta[x]={d,at:now};if(d>0)up=true}});
   prevRes={...p.res};prevP=P;if(up&&G.phase!=='setup')SFX.gain();
@@ -1170,32 +1304,34 @@ function render(){
   set('bRoll',my&&!r&&!fr);
   [['bRoad','road'],['bSettle','settle'],['bCity','city'],['bDev','dev']].forEach(([id,k])=>{set(id,my&&!fr,G.mode===k);$(id).classList.toggle('off',!!(my&&!fr&&G.mode!==k&&why(k)))});
   set('bTrade',my&&r&&!fr);
-  set('bEnd',my&&r);$('bRoll').hidden=G.phase==='main'&&G.cur===0&&r;$('bEnd').hidden=!$('bRoll').hidden;
+  set('bEnd',my&&r);$('bRoll').hidden=G.phase==='main'&&G.cur===ME&&r;$('bEnd').hidden=!$('bRoll').hidden;
   const can=d=>my&&!fr&&!G.devPlayed&&d.turn<G.turnNo;
   const playable=p.dev.filter(d=>can(d)).length;
   if(!p.dev.length)$('dev').innerHTML='<p class="empty">まだ持っていません。羊毛・小麦・鉱石で買えます</p>';$('cardsN').textContent=p.dev.length+'枚';$('bCards').classList.toggle('hot',playable>0);
   $('dev').innerHTML=p.dev.length?p.dev.map((d,i)=>`<div class="dc" style="--bg:${DBG[d.t]}"><span class="di">${icon(d.t)}</span><div class="dt"><b>${DN[d.t]}</b><small>${DD[d.t]}${d.turn>=G.turnNo&&d.t!=='vp'?'（次のターンから）':''}</small></div>${d.t==='vp'?'<span class="vpt">+1点</span>':`<button data-dev="${i}" ${can(d)?'':'disabled'}>使う</button>`}</div>`).join(''):'<p class="empty">まだ持っていません。羊毛・小麦・鉱石で買えます</p>';
   const c=P[G.cur],k=pend&&pend.kind;let s;
-  if(G.phase==='over')s=G.winner===0?'あなたの勝ち！':`${P[G.winner].name}の勝ち`;
+  if(G.phase==='over')s=G.winner===ME?'あなたの勝ち！':`${P[G.winner].name}の勝ち`;
   else if(k==='setupV')s=`配置${G.round}回目：光っている場所に開拓地を置こう${CFG.hint?'（★はおすすめ）':''}`;
   else if(k==='setupE')s='開拓地につながる道を置こう';
   else if(k==='robber')s=G.cancelable==='knight'?'騎士：盗賊を動かすタイルをタップ':'7が出たので盗賊を動かします（必須）：タイルをタップ';
   else if(G.phase==='setup')s=`${c.name}が配置中…`;
-  else if(G.cur!==0)s=`${c.name}の番：${(logs[0]||'').replace(/<[^>]+>/g,'')}`;
+  else if(WAIT&&P[WAIT.s]&&!P[WAIT.s].cpu)s=`${P[WAIT.s].name}の${({setupV:'配置',setupE:'配置',discard:'捨て札選び',robber:'盗賊の移動',victim:'奪う相手選び',offerResp:'交換の返事'})[WAIT.k]||'操作'}を待っています…`;
+  else if(G.offer)s=G.offer.pi===ME?'交換の返事を待っています…':`${P[G.offer.pi].name}が交換を提案中…`;
+  else if(G.cur!==ME)s=`${c.name}の番：${(logs[0]||'').replace(/<[^>]+>/g,'')}`;
   else if(fr)s=`無料の道：あと${G.free}本（タップで建設）`;
   else if(G.mode==='road')s='道を置く場所をタップ';
   else if(G.mode==='settle')s='開拓地を置く場所をタップ';
   else if(G.mode==='city')s='都市にする開拓地をタップ';
   else if(!r)s='あなたの番：サイコロを振ろう';
   else s='建設や交易が済んだら「ターン終了」';
-  const nt=G.note&&Date.now()-G.note.at<4000&&G.cur===0&&G.phase==='main';if(nt)s=G.note.m;
+  const nt=G.note&&Date.now()-G.note.at<4000&&G.cur===ME&&G.phase==='main';if(nt)s=G.note.m;
   $('st').textContent=s;
-  {const myT=G.phase==='main'&&G.cur===0;const cx=myT&&((['road','settle','city'].includes(G.mode)&&!pend)||(pend&&pend.kind==='robber'&&G.cancelable==='knight')||(G.mode==='free'&&G.free===2&&G.freeCard));$('stX').hidden=!cx;}$('st').parentNode.classList.toggle('warn',!!nt);
+  {const myT=G.phase==='main'&&G.cur===ME&&TW===ME&&!INF;const cx=myT&&((['road','settle','city'].includes(G.mode)&&!pend)||(pend&&pend.kind==='robber'&&G.cancelable==='knight')||(G.mode==='free'&&G.free===2&&G.freeCard));$('stX').hidden=!cx;}$('st').parentNode.classList.toggle('warn',!!nt);
   {const bd=$('bdice');if(bd){const tot=G.dice?G.dice[0]+G.dice[1]:0,key=G.dice?G.turnNo+':'+G.dice.join():'';
-    if(!G.dice){bd.hidden=true;bd.dataset.k=''}
+    if(!G.dice||CATCH()){bd.hidden=true;bd.dataset.k=CATCH()&&G.dice?G.turnNo+':'+G.dice.join():''}
     else if(bd.dataset.k!==key){bd.dataset.k=key;bd.hidden=false;
       const pr=G.lastProd&&G.lastProd.key===key?G.lastProd:null;
-      const rows=tot===7?`<div class="prow seven">盗賊が出た！</div>`:pr?P.map((q,i)=>{const x=pr.g[i]||{};const ks=Object.keys(x);return ks.length?`<div class="prow">${i?pFace(i,'face'):`<i class="sw" style="background:${q.color}"></i>`}<b>${q.name}</b>${ks.map(r=>`<span class="pr">${icon(r)}×${x[r]}</span>`).join('')}</div>`:''}).join('')||`<div class="prow none">誰にも資源は出ませんでした</div>`:'';
+      const rows=tot===7?`<div class="prow seven">盗賊が出た！</div>`:pr?P.map((q,i)=>{const x=pr.g[i]||{};const ks=Object.keys(x);return ks.length?`<div class="prow">${q.cpu?pFace(i,'face'):`<i class="sw" style="background:${q.color}"></i>`}<b>${q.name}</b>${ks.map(r=>`<span class="pr">${icon(r)}×${x[r]}</span>`).join('')}</div>`:''}).join('')||`<div class="prow none">誰にも資源は出ませんでした</div>`:'';
       bd.innerHTML=`<div class="cd">${G.dice.map((d,i)=>dieHTML(d,i)).join('')}</div><span class="bdn${tot===7?' seven':''}">${tot}</span><small>${P[G.cur]?P[G.cur].name:''}の出目</small><div class="prows">${rows}</div>`;
       bd.classList.remove('corner','roll');void bd.offsetWidth;bd.classList.add('roll');
       const hold=pr&&pr.g.some(x=>Object.keys(x).length)?2600:1700;clearTimeout(bd._t);bd._t=setTimeout(()=>bd.classList.add('corner'),hold);}}}
@@ -1203,10 +1339,10 @@ function render(){
   $('log').innerHTML=logs.map(l=>`<li>${l}</li>`).join('');
   fx();
   {const K=P.map(q=>q.knights),L=P.map((_,i)=>roadLen(i));
-   const row=(title,desc,mine,hold,minN,arr,unit)=>{const others=Math.max(...arr.filter((_,i)=>i!==0));const need=hold===0?0:Math.max(minN,others+1);const pct=hold===0?100:Math.min(100,mine/need*100);
-     const st=hold===0?'<b class="got">獲得中 +2点</b>':`あと${need-mine}${unit}で獲得${hold>=0?`（今は${P[hold].name}が保持）`:''}`;
-     return`<div class="bn"><div class="bt"><b>${title}</b><span>${mine}/${hold===0?mine:need}${unit}</span></div><span class="bar2"><i style="width:${pct}%"></i></span><small>${st}。${desc}</small></div>`};
-   $('bonus').innerHTML=row('最大騎士力','騎士カードは「使う」と数に入ります（持っているだけでは0）',K[0],G.la,3,K,'枚')+row('最長交易路','途切れずにつながった道の長さ。5本以上で、いちばん長い人が獲得',L[0],G.lr,5,L,'本')+(p.dev.some(d=>d.t==='vp')?`<p class="note">勝利点カード${p.dev.filter(d=>d.t==='vp').length}枚は、持っているだけであなたの点数に入っています</p>`:'');}
+   const row=(title,desc,mine,hold,minN,arr,unit)=>{const others=Math.max(...arr.filter((_,i)=>i!==ME));const need=hold===ME?0:Math.max(minN,others+1);const pct=hold===ME?100:Math.min(100,mine/need*100);
+     const st=hold===ME?'<b class="got">獲得中 +2点</b>':`あと${need-mine}${unit}で獲得${hold>=0?`（今は${P[hold].name}が保持）`:''}`;
+     return`<div class="bn"><div class="bt"><b>${title}</b><span>${mine}/${hold===ME?mine:need}${unit}</span></div><span class="bar2"><i style="width:${pct}%"></i></span><small>${st}。${desc}</small></div>`};
+   $('bonus').innerHTML=row('最大騎士力','騎士カードは「使う」と数に入ります（持っているだけでは0）',K[ME],G.la,3,K,'枚')+row('最長交易路','途切れずにつながった道の長さ。5本以上で、いちばん長い人が獲得',L[ME],G.lr,5,L,'本')+(p.dev.some(d=>d.t==='vp')?`<p class="note">勝利点カード${p.dev.filter(d=>d.t==='vp').length}枚は、持っているだけであなたの点数に入っています</p>`:'');}
   const PL=G.played||[],TT=['knight','road','plenty','mono'];
   $('usedSum').innerHTML=`<table class="ut"><thead><tr><th></th>${TT.map(t=>`<th>${icon(t)}<span>${DN[t]}</span></th>`).join('')}</tr></thead><tbody>${P.map((q,i)=>`<tr><td>${nm(i)}</td>${TT.map(t=>{const c=PL.filter(e=>e.pi===i&&e.t===t).length;return`<td class="${c?'':'z'}">${c}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
   $('used').innerHTML=PL.length?PL.map(e=>`<li><span class="ui">${icon(e.t)}</span><span><b>${nm(e.pi)}：${DN[e.t]}</b><small>${e.txt||DD[e.t]}・${Math.ceil(e.turn/4)}巡目</small></span></li>`).join(''):'<li class="empty">まだ誰も使っていません</li>';
@@ -1215,49 +1351,49 @@ function render(){
 }
 
 /* ---- input ---- */
-function boot(){const d=loadSave();if(!d)return newGame();resumeGame(d,true);ask('前回のゲームの続きがあります',[{label:'続きから遊ぶ',value:1},{label:'新しいゲームを始める',value:0}]).then(v=>{if(!v)newGame();else mainLoop(true).catch(e=>{})})}
+function boot(){if(!window.__autostart){const q=new URLSearchParams(location.search).get('room');if(q){try{history.replaceState(null,'',location.pathname)}catch(e){}TJ.code=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)}return showTitle(q?'online':'menu')}const d=loadSave();if(!d)return newGame();resumeGame(d,true);ask('前回のゲームの続きがあります',[{label:'続きから遊ぶ',value:1},{label:'新しいゲームを始める',value:0}]).then(v=>{if(!v)newGame();else mainLoop(true).catch(e=>{})})}
 function after(){updateLR();checkWin();render();save()}
 function save(){
-  if(!G||G.phase!=='main'||P[0].cpu||pend||G.mode==='robber'||G.mode==='free')return;
+  if(!G||NET||G.phase!=='main'||P[ME].cpu||pend||G.mode==='robber'||G.mode==='free')return;
   try{localStorage.setItem('hx-save',JSON.stringify({v:1,hexes,verts,edges,ports,P,G:{...G,flash:null,note:null},logs:logs.slice(0,40),SEED}))}catch(e){}
 }
 function clearSave(){try{localStorage.removeItem('hx-save')}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem('hx-save')||'null');return d&&d.v===1&&d.G&&d.G.phase==='main'?d:null}catch(e){return null}}
 function resumeGame(d,hold){
-  GEN++;pend=null;humanDone=null;({hexes,verts,edges,ports,P,SEED}=d);P.forEach(p=>{if(!p.lv)p.lv=CFG.lv});if(P.some((p,i)=>i&&p.var===undefined)){const dv=dupVar(P.slice(1).map(p=>p.lv));P.forEach((p,i)=>{if(i&&p.var===undefined){p.var=dv[i-1];if(dv[i-1]&&!/[BC]$/.test(p.name))p.name+=['','B','C'][dv[i-1]]}})}G=d.G;G.played=G.played||[];logs=d.logs||[];G.mode=null;diceKey='';
+  GEN++;Q=[];WT=[];INF=0;TW=-1;WAIT=null;ME=0;NET=null;RNG=Math.random;pend=null;humanDone=null;({hexes,verts,edges,ports,P,SEED}=d);P.forEach(p=>{if(!p.lv)p.lv=CFG.lv});if(P.some((p,i)=>i&&p.var===undefined)){const dv=dupVar(P.slice(1).map(p=>p.lv));P.forEach((p,i)=>{if(i&&p.var===undefined){p.var=dv[i-1];if(dv[i-1]&&!/[BC]$/.test(p.name))p.name+=['','B','C'][dv[i-1]]}})}G=d.G;G.played=G.played||[];logs=d.logs||[];G.mode=null;diceKey='';
   drawStatic();log('前回の続きから再開しました');render();if(!hold)mainLoop(true).catch(e=>{});
 }
 let flying=0;
 function fly(h,pi,r,delay){
-  try{if(flying>36||h==null||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const from=$('sb').querySelector(`[data-h="${h}"]`),to=pi===0?$('res').children[R.indexOf(r)]:document.querySelectorAll('#pl .pc')[pi];if(!from||!to)return;
+  try{if(CATCH()||flying>36||h==null||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const from=$('sb').querySelector(`[data-h="${h}"]`),to=pi===ME?$('res').children[R.indexOf(r)]:document.querySelectorAll('#pl .pc')[pi];if(!from||!to)return;
   const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();if(!a.width||!b.width)return;
   const el=document.createElement('div');el.className='fly';el.innerHTML=icon(r);el.style.left=(a.left+a.width/2-20)+'px';el.style.top=(a.top+a.height/2-24)+'px';
   document.body.appendChild(el);flying++;
   const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
   const an=el.animate([{transform:'translate(0,0) scale(.4) rotate(-10deg)',opacity:0},{transform:`translate(${dx*.25}px,${dy*.25-70}px) scale(1.05) rotate(6deg)`,opacity:1,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.55) rotate(0)`,opacity:.85}],{duration:950,delay,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'});
-  an.onfinish=()=>{el.remove();flying--;if(pi===0){const c=$('res').children[R.indexOf(r)];if(c){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}}};}catch(e){}
+  an.onfinish=()=>{el.remove();flying--;if(pi===ME){const c=$('res').children[R.indexOf(r)];if(c){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}}};}catch(e){}
 }
 function revealCard(t){
-  const m=$('reveal');if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const m=$('reveal');if(!m||CATCH()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   m.innerHTML=`<div class="card3"><div class="cface cback"><span>発展</span></div><div class="cface cfront" style="--bg:${DBG[t]}">${icon(t)}<b>${DN[t]}</b><small>${DD[t]}</small></div></div>`;
   m.hidden=false;m.classList.remove('go');void m.offsetWidth;m.classList.add('go');
   clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2300);m.onclick=()=>{m.hidden=true};
 }
 const vpd={};let fxPrev=null;
-function flyEl(html,cls,a,b,dur,delay){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||!a||!b)return;const el=document.createElement('div');el.className='fxel '+cls;el.innerHTML=html;el.style.left=(a.left+a.width/2)+'px';el.style.top=(a.top+a.height/2)+'px';document.body.appendChild(el);
+function flyEl(html,cls,a,b,dur,delay){try{if(CATCH()||matchMedia('(prefers-reduced-motion: reduce)').matches||!a||!b)return;const el=document.createElement('div');el.className='fxel '+cls;el.innerHTML=html;el.style.left=(a.left+a.width/2)+'px';el.style.top=(a.top+a.height/2)+'px';document.body.appendChild(el);
   const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
   el.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:`translate(calc(-50% + ${dx*.2}px),calc(-50% + ${dy*.2-50}px)) scale(1.25)`,opacity:1,offset:.3},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.7)`,opacity:.9}],{duration:dur||1100,delay:delay||0,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}).onfinish=()=>el.remove()}catch(e){}}
 const chipR=i=>{const c=document.querySelectorAll('#pl .pc')[i];return c&&c.getBoundingClientRect()};
 function fx(){
   if(!P||!G)return;const now=Date.now();
-  const cur={P,vp:P.map((_,i)=>vp(i,i!==0)),lr:G.lr,la:G.la,phase:G.phase};
+  const cur={P,vp:P.map((_,i)=>vp(i,i!==ME)),lr:G.lr,la:G.la,phase:G.phase};
   if(fxPrev&&fxPrev.P===P&&G.phase!=='setup'){
     cur.vp.forEach((v,i)=>{const d=v-fxPrev.vp[i];if(!d)return;vpd[i]={d,at:now};
-      if(i===0)(d>0?SFX.fanfare:SFX.lose)();
+      if(i===ME)(d>0?SFX.fanfare:SFX.lose)();
       const recent=ids(verts).filter(x=>verts[x].owner===i&&PLC['v'+x]&&now-PLC['v'+x]<600)[0];
       if(d>0&&recent!=null)flyEl(`+${d}`,'vpf',pieceRect(recent),chipR(i),1000);
-      if(v>=9&&fxPrev.vp[i]<9&&G.phase==='main')setTimeout(()=>{banner(i===0?'リーチ！ あと1点':`${P[i].name}がリーチ！`);SFX.reach();say(i,'reach')},700);
+      if(v>=9&&fxPrev.vp[i]<9&&G.phase==='main')setTimeout(()=>{banner(i===ME?'リーチ！ あと1点':`${P[i].name}がリーチ！`);SFX.reach();say(i,'reach')},700);
       setTimeout(render,30);setTimeout(render,1850)});
     [['lr','最長交易路'],['la','最大騎士力']].forEach(([k,t])=>{if(cur[k]!==fxPrev[k]&&cur[k]>=0){setTimeout(()=>say(cur[k],'bonus'),900);const from=fxPrev[k]>=0?chipR(fxPrev[k]):$('bd').getBoundingClientRect();flyEl(`<b>${t}</b><span>+2点</span>`,'trophy',from,chipR(cur[k]),1300)}});
   }
@@ -1265,49 +1401,49 @@ function fx(){
   fxPrev=cur;
 }
 function pieceRect(v){try{const e=$('dy').querySelector(`[data-pv="${v}"]`);return e&&e.getBoundingClientRect()}catch(e){return null}}
-let popT=0;function pop(t,big,bad){const p=$('pop');if(!p)return;p.textContent=t;p.className='';void p.offsetWidth;p.className='show'+(big?' big':'')+(bad?' bad':'');clearTimeout(popT);popT=setTimeout(()=>p.className='',1700)}
+let popT=0;function pop(t,big,bad){const p=$('pop');if(!p||CATCH())return;p.textContent=t;p.className='';void p.offsetWidth;p.className='show'+(big?' big':'')+(bad?' bad':'');clearTimeout(popT);popT=setTimeout(()=>p.className='',1700)}
 function confetti(win){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=win?['#ff6b4a','#ffd166','#2f8f4e','#2f6fe0','#fff','#f28c28']:['#cfc7b8','#9aa0ad','#fff'];
   for(let i=0;i<(win?90:30);i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%cols.length];d.style.width=(6+Math.random()*6)+'px';d.style.height=(8+Math.random()*10)+'px';document.body.appendChild(d);
    d.animate([{transform:`translate(0,-20px) rotate(0)`,opacity:1},{transform:`translate(${(Math.random()-.5)*160}px,${innerHeight+40}px) rotate(${Math.random()*900}deg)`,opacity:.9}],{duration:2200+Math.random()*1800,delay:Math.random()*600,easing:'cubic-bezier(.2,.6,.4,1)',fill:'both'}).onfinish=()=>d.remove()}}catch(e){}}
-let banT=0;function banner(t){const b=$('banner');if(!b)return;b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(banT);banT=setTimeout(()=>b.classList.remove('show'),1500)}
+let banT=0;function banner(t){const b=$('banner');if(!b||CATCH())return;b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(banT);banT=setTimeout(()=>b.classList.remove('show'),1500)}
 function notice(m){G.note={m,at:Date.now()};render();setTimeout(render,4100)}
-const lack=c=>Object.keys(c).filter(r=>P[0].res[r]<c[r]).map(r=>RN[r]+(c[r]-P[0].res[r])).join('・');
+const lack=c=>Object.keys(c).filter(r=>P[ME].res[r]<c[r]).map(r=>RN[r]+(c[r]-P[ME].res[r])).join('・');
 function why(k){
-  const p=P[0];if(!G.rolled)return'サイコロを振ってから建設できます';
+  const p=P[ME];if(!G.rolled)return'サイコロを振ってから建設できます';
   const c=COST[k],short=has(p,c)?'':`資源が足りません（あと ${lack(c)}）`;
-  if(k==='road'){if(!p.roads)return'道の駒が残っていません';if(!vRoads(0,false).length)return'道を延ばせる場所がありません';return short}
-  if(k==='city'){if(!p.cities)return'都市の駒が残っていません';if(!vCities(0).length)return'都市にできる開拓地がありません';return short}
+  if(k==='road'){if(!p.roads)return'道の駒が残っていません';if(!vRoads(ME,false).length)return'道を延ばせる場所がありません';return short}
+  if(k==='city'){if(!p.cities)return'都市の駒が残っていません';if(!vCities(ME).length)return'都市にできる開拓地がありません';return short}
   if(k==='dev'){if(!G.deck.length)return'発展カードは売り切れです';return short}
   if(!p.settles)return'開拓地の駒が残っていません（都市にすると1つ戻ります）';
-  if(!vSettles(0,false).length){const ends=ids(verts).filter(v=>verts[v].owner===null&&verts[v].edges.some(e=>edges[e].owner===0));
+  if(!vSettles(ME,false).length){const ends=ids(verts).filter(v=>verts[v].owner===null&&verts[v].edges.some(e=>edges[e].owner===ME));
     return(ends.length?'道の先の角がどれも、ほかの開拓地・都市のすぐ隣です。開拓地どうしは2辺以上離す決まりなので、道をもう1本延ばしましょう':'開拓地は自分の道の先に置けます。まず道を延ばしましょう')+(short?`。${short.replace('資源が足りません（あと ','資源もあと ').replace('）',' 必要です')}`:'')}
   return short;
 }
 $('bd').addEventListener('click',ev=>{
-  const t=ev.target.closest('[data-v],[data-e],[data-h]');if(!t)return;
-  const p=P[0],main=G.phase==='main'&&G.cur===0;
+  const t=ev.target.closest('[data-v],[data-e],[data-h]');if(!t||!G)return;
+  const p=P[ME],main=G.phase==='main'&&G.cur===ME&&TW===ME&&!INF&&!G.offer;
   if(t.dataset.h!==undefined){const h=+t.dataset.h;if(pend&&pend.kind==='robber'&&h!==G.robber){const f=pend;pend=null;f.r(h)}return}
   if(t.dataset.v!==undefined){
     const v=+t.dataset.v;
-    if(pend&&pend.kind==='setupV'){if(canSettle(0,v,true)){const f=pend;pend=null;f.r(v)}return}
+    if(pend&&pend.kind==='setupV'){if(canSettle(ME,v,true)){const f=pend;pend=null;f.r(v)}return}
     if(!main||pend)return;
-    if(G.mode==='settle'&&canSettle(0,v,false)&&p.settles&&has(p,COST.settle)){pay(p,COST.settle);placeSettle(0,v);log(`${nm(0)}が開拓地を建設`);G.mode=null;SFX.build();after()}
-    else if(G.mode==='city'&&verts[v].owner===0&&!verts[v].city&&p.cities&&has(p,COST.city)){pay(p,COST.city);placeCity(0,v);log(`${nm(0)}が都市を建設`);G.mode=null;SFX.build();after()}
+    if(G.mode==='settle'&&canSettle(ME,v,false)&&p.settles&&has(p,COST.settle)){G.mode=null;myEmit('build',{t:'settle',x:v})}
+    else if(G.mode==='city'&&verts[v].owner===ME&&!verts[v].city&&p.cities&&has(p,COST.city)){G.mode=null;myEmit('build',{t:'city',x:v})}
     return;
   }
   if(t.dataset.e!==undefined){
     const e=+t.dataset.e;
-    if(pend&&pend.kind==='setupE'){if(canRoad(0,e,true)){const f=pend;pend=null;f.r(e)}return}
-    if(!main||pend||!p.roads||!canRoad(0,e,false))return;
-    if(G.mode==='road'&&has(p,COST.road)){pay(p,COST.road);placeRoad(0,e);log(`${nm(0)}が道を建設`);G.mode=null;SFX.build();after()}
-    else if(G.mode==='free'){placeRoad(0,e);log(`${nm(0)}が無料で道を建設`);G.free--;G.freeCard=null;if(!G.free||!vRoads(0,false).length)G.mode=null;after()}
+    if(pend&&pend.kind==='setupE'){if(canRoad(ME,e,true)){const f=pend;pend=null;f.r(e)}return}
+    if(!main||pend||!p.roads||!canRoad(ME,e,false))return;
+    if(G.mode==='road'&&has(p,COST.road)){G.mode=null;myEmit('build',{t:'road',x:e})}
+    else if(G.mode==='free')myEmit('free',{x:e});
   }
 });
-const myTurn=()=>G.phase==='main'&&G.cur===0&&!pend&&G.mode!=='robber'&&G.mode!=='free';
+const myTurn=()=>G.phase==='main'&&G.cur===ME&&TW===ME&&!INF&&!G.offer&&!pend&&G.mode!=='robber'&&G.mode!=='free';
 const toggle=m=>()=>{if(!myTurn())return;if(G.mode===m){G.mode=null;return render()}const w=why(m);if(w)return notice(w);G.mode=m;G.note=null;render()};
 $('bRoad').onclick=toggle('road');$('bSettle').onclick=toggle('settle');$('bCity').onclick=toggle('city');
-$('bRoll').onclick=async()=>{if(G.rolled||G.cur!==0||G.phase!=='main')return;try{await doRoll()}catch(e){}render();save()};
-$('bDev').onclick=()=>{if(!myTurn())return;const w=why('dev');if(w)return notice(w);buyDev(0);SFX.build();revealCard(P[0].dev[P[0].dev.length-1].t);checkWin();render();save()};
+$('bRoll').onclick=()=>{if(!G||G.rolled||G.cur!==ME||G.phase!=='main'||TW!==ME||INF||pend)return;myEmit('roll')};
+$('bDev').onclick=()=>{if(!myTurn())return;const w=why('dev');if(w)return notice(w);myEmit('buy')};
 const setReveal=v=>{REVEAL=v;$('revealChk').checked=v;try{localStorage.setItem('hx-reveal',v?'1':'0')}catch(x){}render()};
 $('revealChk').checked=REVEAL;$('revealChk').onchange=e=>setReveal(e.target.checked);
 const drawOpp=()=>{const DV=dupVar(CFG.opp);$('oppSlots').innerHTML=CFG.opp.map((lv,k)=>`<button class="slot" data-k="${k}"><i class="sw" style="background:${PC[k+1][1]}"></i>${faceSVG(lv,'face',DV[k])}<span><b>${CHAR[lv-1].name}${DV[k]?['','B','C'][DV[k]]:''}</b><small>Lv${lv}・${CHAR[lv-1].kind}</small></span></button>`).join('');
@@ -1321,31 +1457,242 @@ const drawCfg=()=>document.querySelectorAll('.seg').forEach(g=>{const k=g.datase
 document.querySelector('.cfg').onclick=e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.closest('.seg').dataset.k;CFG[k]=typeof CFG[k]==='boolean'?b.dataset.v==='1':b.dataset.v;saveCfg();drawCfg();if(k==='view')drawStatic();$('board').classList.toggle('calm',!CFG.amb);render()};drawCfg();
 const sheet=(open,to)=>{$('more').classList.toggle('open',open);$('scrim').hidden=!open;if(open&&to){const el=$(to);$('more').scrollTop=to==='secBonus'?0:el.offsetTop-60}};
 function showPlayer(i){
-  const p=P[i],me=i===0,K=P.map(q=>q.knights),L=P.map((_,j)=>roadLen(j));
+  const p=P[i],me=i===ME,K=P.map(q=>q.knights),L=P.map((_,j)=>roadLen(j));
   const st=verts.filter(V=>V.owner===i&&!V.city).length,ct=verts.filter(V=>V.owner===i&&V.city).length,rd=edges.filter(E=>E.owner===i).length;
   const prt=[...new Set(verts.filter(V=>V.owner===i&&V.port).map(V=>V.port))].map(t=>t==='any'?'3:1':RN[t]+'2:1');
   const prod={};verts.forEach(V=>{if(V.owner!==i)return;V.hexes.forEach(h=>{const H=hexes[h];if(H.res!=='desert')prod[H.res]=(prod[H.res]||0)+pips(H.num)*(V.city?2:1)})});
-  const hidden=!me&&!REVEAL;const used=(G.played||[]).filter(e=>e.pi===i);
+  const hidden=!me&&!(REVEAL&&!NET&&p.cpu);const used=(G.played||[]).filter(e=>e.pi===i);
   const row=(k,v)=>`<div class="sr"><span>${k}</span><b>${v}</b></div>`;
-  const body=`<div class="sp">${me?`<span class="sw big" style="background:${p.color}"></span>`:pFace(i,'pface')}<div><h3>${p.name}${me?'':`<small> Lv${p.lv}・${CHAR[p.lv-1].kind}</small>`}</h3>${me?'':`<p class="note">${CHAR[p.lv-1].desc}</p>`}</div></div>
+  const body=`<div class="sp">${p.cpu?pFace(i,'pface'):`<span class="sw big" style="background:${p.color}"></span>`}<div><h3>${p.name}${p.cpu?`<small> Lv${p.lv}・${CHAR[p.lv-1].kind}</small>`:''}</h3>${p.cpu?`<p class="note">${CHAR[p.lv-1].desc}</p>`:''}</div></div>
   <div class="sgrid">${row('点数',`${vp(i,!me)}点${!me&&p.dev.length?'＋?':''}`)}${row('手札',cnt(p)+'枚')}${row('発展カード（未使用）',p.dev.length+'枚')}${row('使った騎士',p.knights+'枚'+(G.la===i?'（最大騎士力）':''))}${row('つながった道',L[i]+'本'+(G.lr===i?'（最長交易路）':''))}${row('建物',`開拓地${st}・都市${ct}・道${rd}`)}${row('残りの駒',`開拓地${p.settles}・都市${p.cities}・道${p.roads}`)}${row('港',prt.length?prt.join('・'):'なし')}</div>
   <p class="lab">資源の産出力（サイコロ36回あたりの期待枚数）</p><div class="prod">${R.map(r=>`<span class="ri">${icon(r)}<b>${prod[r]||0}</b></span>`).join('')}</div>
-  <p class="lab">手札の中身</p>${hidden?`<p class="note">非公開です（設定の「CPUの手札を見せる」で表示できます）</p>`:`<div class="prod">${R.map(r=>`<span class="ri">${icon(r)}<b>${p.res[r]}</b></span>`).join('')}</div>${p.dev.length?`<p class="note">発展カード：${p.dev.map(d=>DN[d.t]).join('・')}</p>`:''}`}
+  <p class="lab">手札の中身</p>${hidden?`<p class="note">${p.cpu&&!NET?'非公開です（設定の「CPUの手札を見せる」で表示できます）':'非公開です'}</p>`:`<div class="prod">${R.map(r=>`<span class="ri">${icon(r)}<b>${p.res[r]}</b></span>`).join('')}</div>${p.dev.length?`<p class="note">発展カード：${p.dev.map(d=>DN[d.t]).join('・')}</p>`:''}`}
   ${used.length?`<p class="lab">使った発展カード</p><p class="note">${used.map(e=>DN[e.t]).join('・')}</p>`:''}
-  ${me?'':`<button class="close" data-rv>${REVEAL?'CPUの手札を隠す':'CPUの手札を見せる（練習用）'}</button>`}<button class="close" data-x>閉じる</button>`;
+  ${me||!p.cpu||NET?'':`<button class="close" data-rv>${REVEAL?'CPUの手札を隠す':'CPUの手札を見せる（練習用）'}</button>`}<button class="close" data-x>閉じる</button>`;
   const m=$('modal');m.innerHTML=`<div class="box">${body}</div>`;m.hidden=false;m.onclick=e=>{if(e.target.closest('[data-rv]')){setReveal(!REVEAL);showPlayer(i);return}if(e.target.closest('[data-x]')||e.target===m){m.hidden=true;m.onclick=null}};
 }
 $('pl').onclick=e=>{const c=e.target.closest('.pc');if(!c||!$('modal').hidden)return;showPlayer([...$('pl').children].indexOf(c))};
 $('bCards').onclick=()=>sheet(true,'secBonus');$('bMenu').onclick=()=>sheet(true,'secLog');$('sheetClose').onclick=()=>sheet(false);$('scrim').onclick=()=>sheet(false);
 $('stX').onclick=()=>{
   if(pend&&pend.kind==='robber'&&G.cancelable==='knight'){const f=pend;pend=null;f.r(-1);return}
-  if(G.mode==='free'&&G.freeCard&&G.free===2){const fc=G.freeCard;P[0].dev.push(fc.card);G.played=(G.played||[]).filter(e=>e!==fc.ent);G.devPlayed=false;G.mode=null;G.free=0;G.freeCard=null;log(`${nm(0)}が「街道建設」の使用を取り消した`);render();return}
+  if(G.mode==='free'&&G.freeCard&&G.free===2){if(TW===ME&&!INF)myEmit('freeX');return}
   if(['road','settle','city'].includes(G.mode)){G.mode=null;render()}};
 $('bTrade').onclick=()=>{G.mode=null;render();openTrade()};
-$('bEnd').onclick=()=>{G.mode=null;G.free=0;const f=humanDone;humanDone=null;if(f)f()};
-$('dev').onclick=async e=>{const b=e.target.closest('[data-dev]');if(!b||b.disabled)return;sheet(false);G.mode=null;try{await playDev(0,+b.dataset.dev)}catch(x){}render();save()};
+$('bEnd').onclick=()=>{if(!G||G.cur!==ME||TW!==ME||INF||!G.rolled||pend||G.offer)return;G.mode=null;myEmit('end')};
+$('dev').onclick=async e=>{const b=e.target.closest('[data-dev]');if(!b||b.disabled||TW!==ME||INF)return;sheet(false);G.mode=null;const i=+b.dataset.dev;let pre;try{pre=await devUI(i)}catch(x){return}if(pre==='__x')return render();myEmit('dev',{i,pre})};
 $('new2').onclick=()=>{sheet(false);$('new').onclick()};
-$('new').onclick=async()=>{if(G&&G.phase==='main'&&!(await ask('新しいゲームを始めますか？',[{label:'始める',value:true},{label:'続ける',value:false}])))return;newGame()};
+$('new').onclick=async()=>{
+  if(NET){if(G&&G.phase!=='over'&&NET.started){const ok=await ask(NET.host?'対戦を終了してメニューに戻りますか？<br><small>ほかの人の対戦も終わります</small>':'対戦から抜けてメニューに戻りますか？<br><small>「オンライン対戦に戻る」で戻れます</small>',[{label:NET.host?'部屋を閉じて戻る':'抜けて戻る',value:true},{label:'続ける',value:false}]);if(ok!==true)return}leaveNet(!NET.host)}
+  else if(G&&G.phase==='main')save();
+  GEN++;pend=null;$('modal').hidden=true;showTitle('menu')};
+
+/* ---- title screen ---- */
+const TJ={code:'',err:'',busy:false};
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const hideTitle=()=>{$('title').hidden=true};
+const fresh=d=>d&&Date.now()-(d.at||0)<12*3600e3;
+let TVIEW='menu';
+function showTitle(v){TVIEW=v||'menu';$('title').hidden=false;$('netbar').hidden=true;drawTitle()}
+function drawTitle(){
+  const el=$('tv'),v=TVIEW;if($('title').hidden)return;
+  $('title').classList.toggle('sub',v!=='menu');
+  const back=`<button class="tbtn tback" data-t="back" style="justify-content:center;min-height:48px">もどる</button>`;
+  if(v==='menu'){
+    const d=loadSave(),h=LS.get('hx-host'),j=LS.get('hx-join'),on=fresh(h)||fresh(j);
+    el.innerHTML=(d?`<button class="tbtn pri" data-t="cont"><span class="ti">▶</span><span>続きから遊ぶ<small>${d.G.turnNo?Math.ceil(d.G.turnNo/4)+'巡目・':''}あなた ${(()=>{let s=0;d.verts.forEach(V=>{if(V.owner===0)s+=V.city?2:1});if(d.G.lr===0)s+=2;if(d.G.la===0)s+=2;return s})()}点</small></span></button>`:'')
+      +(on?`<button class="tbtn pri" data-t="ret"><span class="ti">↩</span><span>オンライン対戦に戻る<small>部屋 ${esc((fresh(h)?h:j).code)}</small></span></button>`:'')
+      +`<button class="tbtn ${d||on?'':'pri'}" data-t="cpu"><span class="ti">🤖</span><span>CPUと対戦<small>動物たち3人と遊ぶ・オフラインOK</small></span></button>`
+      +`<button class="tbtn" data-t="online"><span class="ti">👥</span><span>友達とオンライン対戦<small>2〜4人・アカウント登録なし</small></span></button>`
+      +`<button class="tbtn tback" data-t="rules" style="justify-content:center;min-height:48px">遊び方</button>`;
+  }else if(v==='rules'){
+    const c=k=>`<span class="rcost">${R.filter(r=>COST[k][r]).map(r=>`<span class="ri">${icon(r)}${COST[k][r]>1?'×'+COST[k][r]:''}</span>`).join('')}</span>`;
+    el.innerHTML=`<div class="tpan rules"><h2>遊び方</h2>
+      <p><b>目的</b>：先に<b>10点</b>を取った人の勝ち。</p>
+      <p><b>はじめ</b>：サイコロで順番を決め、開拓地と道を2回ずつ置きます（2回目の開拓地のまわりの資源がもらえます）。</p>
+      <p><b>自分の番</b>：サイコロを振る → 出た数字のタイルに接する開拓地は1枚、都市は2枚の資源がもらえます（ほかの人の番でも）。</p>
+      <p><b>建てる</b>（資源を払う）</p>
+      <div class="rtab"><span>道</span>${c('road')}<small>道をのばす</small><span>開拓地</span>${c('settle')}<small>1点</small><span>都市</span>${c('city')}<small>開拓地を2点に</small><span>発展カード</span>${c('dev')}<small>騎士・1点など</small></div>
+      <p><b>置き方</b>：開拓地は自分の道の先に。ほかの開拓地とは2辺以上はなします。</p>
+      <p><b>7が出たら</b>：手札8枚以上の人は半分捨て、振った人が盗賊を動かして1枚奪います。盗賊のいるタイルは資源が出ません。</p>
+      <p><b>交易</b>：銀行と4:1（港があれば3:1・2:1）。ほかの人とも交渉できます。</p>
+      <p><b>ボーナス</b>：いちばん長い道（5本以上）と、騎士をいちばん多く使った人（3枚以上）に各2点。</p></div>${back}`;
+  }else if(v==='cpu'){
+    const DV=dupVar(CFG.opp),sv=loadSave();
+    el.innerHTML=`<div class="tpan"><h2>対戦相手</h2>${CFG.opp.map((lv,k)=>`<button class="tslot" data-k="${k}"><i class="sw" style="background:${PC[k+1][1]}"></i>${faceSVG(lv,'pface',DV[k])}<span><b>${CHAR[lv-1].name}${DV[k]?['','B','C'][DV[k]]:''}</b><small>Lv${lv}・${CHAR[lv-1].kind}</small></span><span class="chg">変更</span></button>`).join('')}
+      <div class="presets">${[['easy','やさしめ'],['normal','ふつう'],['hard','つよめ'],['max','最強']].map(([k,t])=>`<button data-p="${k}">${t}</button>`).join('')}</div>
+      ${sv?`<p class="note">※ 始めると、途中のゲームのデータは消えます</p>`:''}</div>
+      <button class="tbtn pri" data-t="go" style="justify-content:center">ゲームスタート</button>${back}`;
+  }else if(v==='online'){
+    el.innerHTML=`<div class="tpan"><h2>友達とオンライン対戦</h2>
+      <label class="note">あなたの名前</label><input class="tin" id="tName" maxlength="8" placeholder="なまえ（8文字まで）" value="${esc(LS.get('hx-name')||'')}">
+      <button class="tbtn pri" data-t="host" style="justify-content:center"${TJ.busy?' disabled':''}>部屋をつくる</button>
+      <p class="note" style="text-align:center">または、招待された部屋に入る</p>
+      <div class="trow2"><input class="tin code" id="tCode" maxlength="5" placeholder="コード" value="${esc(TJ.code)}" autocomplete="off" autocapitalize="characters"><button class="tbtn" data-t="join" style="justify-content:center"${TJ.busy?' disabled':''}>参加する</button></div>
+      ${TJ.err?`<p class="terr">${TJ.err}</p>`:''}
+      <p class="note">送られてきたリンクを開くと、コードが自動で入ります。CPUの席は人が入ると置きかわります。</p></div>${back}`;
+  }else if(v==='wait'){
+    el.innerHTML=`<div class="tpan"><h2>${TJ.msg||'接続しています…'}</h2>${TJ.err?`<p class="terr">${TJ.err}</p>`:'<p class="note">しばらくお待ちください</p>'}</div><button class="tbtn tback" data-t="leave" style="justify-content:center;min-height:48px">やめる</button>`;
+  }else if(v==='lobby'&&NET){
+    const L=NET.host?hostLobby():NET.lobby;if(!L){TVIEW='wait';return drawTitle()}
+    const url=location.origin+location.pathname+'?room='+NET.code,hum=L.seats.filter(x=>x.kind!=='cpu').length;
+    el.innerHTML=`<div class="tpan"><h2>部屋コード</h2><div class="tcode">${esc(NET.code)}</div>
+      ${NET.host?`<button class="tbtn" data-t="share" style="justify-content:center">招待リンクを送る</button><p class="tlink">${esc(url)}</p>`:''}
+      ${L.seats.map((x,i)=>`<${NET.host&&x.kind==='cpu'?'button':'div'} class="tslot" data-s="${i}"><i class="sw" style="background:${PC[i][1]}"></i>${x.kind==='cpu'?faceSVG(x.lv,'pface'):''}<span><b>${x.kind==='cpu'?CHAR[x.lv-1].name:esc(x.name)}${i===L.you?'（あなた）':''}</b><small>${x.kind==='cpu'?`CPU Lv${x.lv}・人が入ると交代`:x.kind==='host'?'ホスト':x.on===false?'接続待ち':'参加中'}</small></span>${NET.host&&x.kind==='cpu'?'<span class="chg">変更</span>':''}</${NET.host&&x.kind==='cpu'?'button':'div'}>`).join('')}
+      ${NET.host?`<p class="note">${hum<2?'友達が入るのを待っています。リンクかコードを送ってください':`${hum}人そろいました。CPUの席はそのままCPUが入ります`}</p>`:`<p class="note">ホストが始めるのを待っています…</p>`}
+      ${TJ.err?`<p class="terr">${TJ.err}</p>`:''}</div>
+      ${NET.host?`<button class="tbtn pri" data-t="start" style="justify-content:center" ${hum<2?'disabled':''}>このメンバーで始める</button>`:''}
+      <button class="tbtn tback" data-t="leave" style="justify-content:center;min-height:48px">${NET.host?'部屋を閉じる':'部屋から出る'}</button>`;
+  }else{TVIEW='menu';return drawTitle()}
+}
+$('tv').onclick=async e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const t=b.dataset.t;
+  const nameOk=()=>{const n=($('tName').value||'').trim().slice(0,8);if(!n){TJ.err='名前を入れてください';drawTitle();return null}LS.set('hx-name',n);return n};
+  if(t==='back'){TJ.err='';showTitle('menu');return}
+  if(t==='cont'){const d=loadSave();if(!d)return drawTitle();hideTitle();resumeGame(d);return}
+  if(t==='cpu'){showTitle('cpu');return}
+  if(t==='rules'){showTitle('rules');return}
+  if(t==='online'){TJ.err='';showTitle('online');return}
+  if(t==='go'){hideTitle();newGame();return}
+  if(b.dataset.p){CFG.opp=PRESET[b.dataset.p].slice();saveCfg();drawTitle();drawOpp();return}
+  if(b.classList.contains('tslot')&&TVIEW==='cpu'){const k=+b.dataset.k;
+    const v=await ask(`${['青','橙','白'][k]}の席の相手を選ぶ`,CHAR.map((c,i)=>({label:`<span class="pick">${faceSVG(i+1,'pface')}<span><b>Lv${i+1} ${c.name}</b><small>${c.kind}・${c.desc}</small></span></span>`,value:i+1})),true);
+    if(v&&v!=='__x'){CFG.opp[k]=v;saveCfg();drawOpp()}drawTitle();return}
+  if(b.classList.contains('tslot')&&TVIEW==='lobby'&&NET&&NET.host){const i=+b.dataset.s;if(!i)return;
+    const v=await ask(`${['','青','橙','白'][i]}の席のCPU`,CHAR.map((c,k)=>({label:`<span class="pick">${faceSVG(k+1,'pface')}<span><b>Lv${k+1} ${c.name}</b><small>${c.kind}・${c.desc}</small></span></span>`,value:k+1})),true);
+    if(v&&v!=='__x'&&NET&&NET.host){NET.cpu[i-1]=v;hostSave();hostLobbyBc()}drawTitle();return}
+  if(t==='host'){const n=nameOk();if(!n)return;TJ.err='';hostCreate(n);return}
+  if(t==='join'){const n=nameOk();if(!n)return;const c=($('tCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5){TJ.err='5文字の部屋コードを入れてください';return drawTitle()}TJ.code=c;TJ.err='';guestJoin(c,n);return}
+  if(t==='share'&&NET){const url=location.origin+location.pathname+'?room='+NET.code,txt=`ハニカム開拓で対戦しよう！ 部屋コード ${NET.code}`;
+    try{if(navigator.share){await navigator.share({title:'ハニカム開拓',text:txt,url});return}}catch(x){if(x&&x.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(txt+'\n'+url);TJ.err='';notice('招待リンクをコピーしました')}catch(x){notice('リンクを長押ししてコピーしてください')}return}
+  if(t==='start'&&NET&&NET.host){hostStart();return}
+  if(t==='leave'){leaveNet();TJ.busy=false;showTitle(TVIEW==='wait'&&TJ.from?TJ.from:'menu');return}
+  if(t==='ret'){const h=LS.get('hx-host'),j=LS.get('hx-join');if(fresh(h))hostCreate(h.seats[0].name,h);else if(fresh(j))guestJoin(j.code,j.name);return}
+};
+$('tv').addEventListener('input',e=>{if(e.target.id==='tCode'){const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v!==e.target.value)e.target.value=v;TJ.code=v}});
+
+/* ---- online play: one host orders every input event; all devices run the same seeded game ---- */
+const PJS=window.__peerjs||'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+const PIDP='hnkmk1-',CODEC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const ncode=()=>Array.from({length:5},()=>CODEC[Math.floor(Math.random()*CODEC.length)]).join('');
+function loadPJ(){return window.Peer?Promise.resolve():new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src=PJS;sc.onload=()=>window.Peer?ok():ng('nolib');sc.onerror=()=>{sc.remove();ng('load')};document.head.appendChild(sc)})}
+const popt=()=>Object.assign({debug:0},window.__peerOpts||{});
+const PERR={'browser-incompatible':'このブラウザはオンライン対戦に対応していません','network':'サーバーに接続できません。通信状態を確認してください','server-error':'サーバーに接続できません。しばらくして試してください','socket-error':'サーバーに接続できません','socket-closed':'サーバーとの接続が切れました','ssl-unavailable':'サーバーに接続できません'};
+function netWait(msg,from){TJ.msg=msg;TJ.err='';TJ.from=from||'online';showTitle('wait')}
+function netFail(msg){TJ.err=msg;TJ.busy=false;if(!$('title').hidden)drawTitle();else notice(msg)}
+function leaveNet(keepJoin){
+  const N=NET;if(!N)return;NET=null;N.closed=true;clearInterval(N.iv);clearTimeout(N.retryT);
+  try{if(N.host){if(!keepJoin){N.bc({t:'bye'});LS.del('hx-host')}}else{if(N.conn&&N.conn.open)N.conn.send({t:'leave'});if(!keepJoin)LS.del('hx-join')}}catch(e){}
+  setTimeout(()=>{try{N.peer&&N.peer.destroy()}catch(e){}},300);$('netbar').hidden=true;
+  if(G&&P)try{render()}catch(e){}
+}
+function netEvBase(N){N.ids=new Set();N.pend={};N.off={};N.seen={};N.catching=false;N.iv=setInterval(()=>{netBeat(N);netUI()},2000)}
+function netBeat(N){if(NET!==N)return;const now=Date.now();
+  if(N.host){N.bc&&N.bc({t:'ping'});for(const k in N.conns){const c=N.conns[k];if(c&&now-(N.seen[k]||now)>12000){N.seen[k]=now;try{c.close()}catch(e){}c._drop&&c._drop()}}}
+  else if(N.conn&&N.link){try{N.conn.send({t:'ping'})}catch(e){}if(now-(N.last||now)>12000){N.last=now;const c=N.conn;try{c.close()}catch(e){}c._lost&&c._lost()}}}
+/* host */
+async function hostCreate(name,saved){
+  if(NET)leaveNet();TJ.busy=true;netWait(saved?'部屋を開きなおしています…':'部屋をつくっています…');
+  try{await loadPJ()}catch(e){return netFail('オンライン対戦を開始できませんでした。通信できる環境（ホーム画面に追加したアプリなど）でお試しください')}
+  const N=saved?{host:true,code:saved.code,seats:saved.seats,cpu:saved.cpu,tokSeat:saved.tokSeat||{},started:!!saved.started,seed:saved.seed,gid:saved.gid,gseats:saved.gseats,evs:[]}
+    :{host:true,code:ncode(),seats:[{kind:'host',name},null,null,null],cpu:[...CFG.opp],tokSeat:{},started:false,evs:[]};
+  N.seats[0].name=name;N.conns={};netEvBase(N);NET=N;
+  N.bc=m=>{for(const k in N.conns){const c=N.conns[k];if(c&&c.open)try{c.send(m)}catch(x){}}};
+  N.send=e=>{if(!N.started||NET!==N)return;if(e.id){if(N.ids.has(e.id))return;N.ids.add(e.id)}e.n=N.evs.length;N.evs.push(e);hostSave();pushEv(e);N.bc({t:'ev',e})};
+  let tries=0;
+  const open=()=>{if(NET!==N)return;const pr=new Peer(PIDP+N.code,popt());N.peer=pr;
+    pr.on('open',()=>{if(NET!==N)return;TJ.busy=false;hostSave();
+      if(saved&&saved.started){hideTitle();newGame({seed:saved.seed,seats:saved.gseats,me:0});N.gid=saved.gid;N.catching=saved.evs.length>0;saved.evs.forEach(e=>{if(e.id)N.ids.add(e.id);N.evs.push(e);pushEv(e)});saved=null;if(!N.catching)render()}
+      else if(!N.started){showTitle('lobby')}
+      else hideTitle();netUI()});
+    pr.on('connection',c=>hostConn(N,c));
+    pr.on('disconnected',()=>{if(NET===N&&!pr.destroyed)setTimeout(()=>{try{if(NET===N&&!pr.destroyed&&pr.disconnected)pr.reconnect()}catch(e){}},1500)});
+    pr.on('error',err=>{if(NET!==N)return;const t=err&&err.type;
+      if(t==='unavailable-id'){try{pr.destroy()}catch(e){}if(!saved&&!N.started&&tries<3){tries++;N.code=ncode();return open()}if(tries++<20){TJ.msg='部屋を開きなおしています…（少し時間がかかることがあります）';drawTitle();return setTimeout(open,3000)}return netFail('部屋を開けませんでした。しばらくしてからもう一度試してください')}
+      if(t==='peer-unavailable')return;
+      if(!pr.open){netFail(PERR[t]||'接続できませんでした');leaveNet(true)}})};
+  open();
+}
+function hostSave(){const N=NET;if(!N||!N.host)return;LS.set('hx-host',{code:N.code,seats:N.seats,cpu:N.cpu,tokSeat:N.tokSeat,started:N.started,seed:N.seed,gid:N.gid,gseats:N.gseats,evs:N.started?N.evs:[],at:Date.now()})}
+function hostLobby(){const N=NET;return{you:0,seats:[0,1,2,3].map(i=>N.seats[i]?{kind:N.seats[i].kind,name:N.seats[i].name,on:i===0||!!N.conns[i]}:{kind:'cpu',lv:N.cpu[i-1]})}}
+function hostLobbyBc(){const N=NET;if(!N||!N.host)return;const L=hostLobby();for(const k in N.conns){const c=N.conns[k];if(c&&c.open)try{c.send({t:'lobby',...L,you:+k})}catch(x){}}if(TVIEW==='lobby')drawTitle()}
+function hostConn(N,c){
+  c.on('data',m=>{if(NET!==N||!m||typeof m!=='object')return;if(c._seat!=null&&N.conns[c._seat]===c)N.seen[c._seat]=Date.now();if(m.t==='ping')return;
+    if(m.t==='hello'){const tok=String(m.tok||'').slice(0,40),nm8=String(m.name||'').trim().slice(0,8)||'ゲスト';let seat=N.tokSeat[tok];
+      if(seat==null){if(N.started){try{c.send({t:'full',why:'started'})}catch(x){}return setTimeout(()=>c.close(),500)}
+        seat=[1,2,3].find(i=>!N.seats[i]);if(seat==null){try{c.send({t:'full'})}catch(x){}return setTimeout(()=>c.close(),500)}
+        N.seats[seat]={kind:'guest',name:nm8,tok};N.tokSeat[tok]=seat}
+      else if(!N.started&&N.seats[seat])N.seats[seat].name=nm8;
+      const old=N.conns[seat];if(old&&old!==c)try{old.close()}catch(x){}
+      N.conns[seat]=c;c._seat=seat;N.off[seat]=0;N.seen[seat]=Date.now();hostSave();hostLobbyBc();
+      if(N.started){const from=m.gid===N.gid&&m.have<=N.evs.length?m.have|0:0;try{c.send({t:'sync',seed:N.seed,seats:N.gseats,you:seat,gid:N.gid,from,evs:N.evs.slice(from)})}catch(x){}}
+      N.bc({t:'off',off:N.off});netUI();if(G&&P)render();return}
+    if(m.t==='ev'&&c._seat!=null&&m.e&&m.e.s===c._seat){N.send({s:m.e.s,k:String(m.e.k),v:m.e.v,id:String(m.e.id||'')});return}
+    if(m.t==='leave'&&c._seat!=null){const s=c._seat;if(!N.started){N.seats[s]=null;for(const k in N.tokSeat)if(N.tokSeat[k]===s)delete N.tokSeat[k]}delete N.conns[s];if(N.started)N.off[s]=Date.now();hostSave();hostLobbyBc();N.bc({t:'off',off:N.off});netUI();if(G&&P)render()}
+  });
+  const drop=()=>{if(NET!==N)return;const s=c._seat;if(s==null||N.conns[s]!==c)return;delete N.conns[s];
+    if(!N.started){N.seats[s]=null;for(const k in N.tokSeat)if(N.tokSeat[k]===s)delete N.tokSeat[k];hostSave()}else N.off[s]=Date.now();
+    hostLobbyBc();N.bc({t:'off',off:N.off});netUI();if(G&&P)try{render()}catch(e){}};
+  c._drop=drop;c.on('close',drop);c.on('error',drop);
+}
+function hostStart(){const N=NET;if(!N||!N.host)return;
+  N.gseats=[0,1,2,3].map(i=>N.seats[i]?{name:N.seats[i].name}:{cpu:true,lv:N.cpu[i-1]});
+  N.seed=(Math.random()*4294967296)>>>0;N.gid=Date.now().toString(36);N.started=true;N.evs=[];N.ids=new Set();N.off={};
+  for(const k in N.conns)if(!N.conns[k]||!N.conns[k].open)N.off[k]=Date.now();
+  hostSave();for(const k in N.conns){const c=N.conns[k];if(c&&c.open)try{c.send({t:'start',seed:N.seed,seats:N.gseats,you:+k,gid:N.gid})}catch(x){}}
+  hideTitle();newGame({seed:N.seed,seats:N.gseats,me:0});netUI();
+}
+function hostCpu(s){const N=NET;if(!N||!N.host||!N.started||!P[s]||P[s].cpu)return;N.send({s:-1,k:'cpu',v:s,id:'cpu'+s+'.'+N.gid})}
+/* guest */
+async function guestJoin(code,name){
+  if(NET)leaveNet(true);TJ.busy=true;netWait('部屋に入っています…');
+  try{await loadPJ()}catch(e){return netFail('オンライン対戦を開始できませんでした。通信できる環境（ホーム画面に追加したアプリなど）でお試しください')}
+  let j=LS.get('hx-join');if(!j||j.code!==code)j={code,tok:Math.random().toString(36).slice(2)+Date.now().toString(36)};j.name=name;j.at=Date.now();LS.set('hx-join',j);
+  const N={host:false,code,tok:j.tok,name,seat:-1,have:0,gid:null,started:false,lobby:null,link:false,tries:0};netEvBase(N);NET=N;
+  N.send=e=>{if(N.conn&&N.conn.open)try{N.conn.send({t:'ev',e:{s:e.s,k:e.k,v:e.v,id:e.id}})}catch(x){}};
+  const pr=new Peer(popt());N.peer=pr;
+  pr.on('open',()=>{if(NET===N)gConnect(N)});
+  pr.on('disconnected',()=>{if(NET===N&&!pr.destroyed)setTimeout(()=>{try{if(NET===N&&pr.disconnected&&!pr.destroyed)pr.reconnect()}catch(e){}},1500)});
+  pr.on('error',err=>{if(NET!==N)return;const t=err&&err.type;
+    if(t==='peer-unavailable'){N.link=false;if(!N.started&&!N.lobby&&N.tries>=2){netFail('部屋が見つかりません。コードを確認するか、ホストが部屋を開いているか確かめてください');leaveNet(true);return}gRetry(N);return}
+    if(!pr.open&&!N.started){netFail(PERR[t]||'接続できませんでした');leaveNet(true)}});
+}
+function gConnect(N){
+  if(NET!==N||N.closed)return;N.tries++;let c;try{c=N.peer.connect(PIDP+N.code,{reliable:true})}catch(e){return gRetry(N)}if(!c)return gRetry(N);N.conn=c;
+  const to=setTimeout(()=>{if(!c.open){try{c.close()}catch(e){}gRetry(N)}},9000);
+  c.on('open',()=>{clearTimeout(to);if(NET!==N)return;N.link=true;N.tries=0;N.last=Date.now();c.send({t:'hello',tok:N.tok,name:N.name,have:N.have,gid:N.gid});
+    for(const id in N.pend)try{const e=N.pend[id];c.send({t:'ev',e:{s:e.s,k:e.k,v:e.v,id}})}catch(x){}netUI()});
+  c.on('data',m=>{if(NET===N&&N.conn===c){N.last=Date.now();if(m&&m.t==='ping')return;guestMsg(N,m)}});
+  const lost=()=>{clearTimeout(to);if(NET!==N||N.conn!==c)return;N.link=false;netUI();gRetry(N)};
+  c._lost=lost;c.on('close',lost);c.on('error',lost);
+}
+function gRetry(N){if(NET!==N||N.closed||N.retryT)return;netUI();N.retryT=setTimeout(()=>{N.retryT=0;if(NET!==N)return;try{if(N.peer.disconnected&&!N.peer.destroyed)N.peer.reconnect()}catch(e){}if(N.peer.open)gConnect(N);else gRetry(N)},N.tries>8?5000:2500)}
+function gApply(N,e){if(e.n<N.have)return;if(e.n>N.have){try{N.conn.send({t:'hello',tok:N.tok,name:N.name,have:N.have,gid:N.gid})}catch(x){}return}N.have++;if(e.id)delete N.pend[e.id];pushEv(e)}
+function guestMsg(N,m){if(!m||typeof m!=='object')return;
+  if(m.t==='lobby'){N.lobby=m;N.seat=m.you;TJ.busy=false;if(!N.started&&(TVIEW==='wait'||TVIEW==='lobby'||$('title').hidden&&!G))showTitle('lobby');else if(TVIEW==='lobby')drawTitle();return}
+  if(m.t==='full'){netFail(m.why==='started'?'この部屋はもう対戦が始まっています':'この部屋は満員です');LS.del('hx-join');leaveNet();return}
+  if(m.t==='bye'){const was=!$('title').hidden;LS.del('hx-join');leaveNet();GEN++;$('modal').hidden=true;showTitle(was?'online':'menu');TJ.err='ホストが部屋を閉じました';drawTitle();return}
+  if(m.t==='off'){N.off=m.off||{};netUI();if(G&&P)try{render()}catch(e){}return}
+  if(m.t==='start'){N.gid=m.gid;N.have=0;N.seat=m.you;N.started=true;N.pend={};hideTitle();newGame({seed:m.seed,seats:m.seats,me:m.you});netUI();return}
+  if(m.t==='sync'){N.seat=m.you;N.started=true;TJ.busy=false;
+    if(m.from===0||N.gid!==m.gid){N.gid=m.gid;N.have=0;N.pend={};hideTitle();newGame({seed:m.seed,seats:m.seats,me:m.you})}
+    if(m.evs.length>3)N.catching=true;(m.evs||[]).forEach(e=>gApply(N,e));if(!N.catching)render();netUI();return}
+  if(m.t==='ev'&&m.e){gApply(N,m.e);return}
+}
+/* status bar for connection problems */
+function netUI(){const b=$('netbar'),N=NET;if(!b)return;if(!N||!N.started||$('title').hidden===false){b.hidden=true;return}
+  let h='';
+  if(!N.host&&!N.link)h='ホストとの接続が切れました。再接続しています…';
+  else{const now=Date.now(),off=[0,1,2,3].filter(i=>N.off&&N.off[i]&&P&&P[i]&&!P[i].cpu);
+    if(off.length)h=off.map(i=>`${esc(P[i].name)}の接続が切れています${N.host&&now-N.off[i]>8000&&G.phase!=='over'?` <button data-cpu="${i}">CPUに交代</button>`:''}`).join('　')}
+  b.hidden=!h;if(h&&b.innerHTML!==h)b.innerHTML=h}
+$('netbar').onclick=async e=>{const b=e.target.closest('[data-cpu]');if(!b||!NET||!NET.host)return;const s=+b.dataset.cpu;
+  const ok=await ask(`${esc(P[s].name)}の席をCPUに交代しますか？`,[{label:'CPUに交代する',value:true},{label:'まだ待つ',value:false}]);if(ok===true)hostCpu(s)};
+document.addEventListener('visibilitychange',()=>{const N=NET;if(document.hidden||!N||!N.peer)return;
+  try{if(N.peer.disconnected&&!N.peer.destroyed)N.peer.reconnect()}catch(e){}
+  if(!N.host&&!(N.conn&&N.conn.open)){clearTimeout(N.retryT);N.retryT=0;if(N.peer.open)gConnect(N);else gRetry(N)}});
+
 {const ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--dockH',$('dock').offsetHeight+'px'));ro.observe($('dock'))}
 boot();
 /* block pinch / double-tap zoom (iOS Safari ignores user-scalable=no) */
