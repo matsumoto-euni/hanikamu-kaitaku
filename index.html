@@ -100,9 +100,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 @keyframes tumble{0%{transform:translate3d(-70px,-40px,60px) rotateX(calc(var(--rx) + 900deg)) rotateY(calc(var(--ry) - 720deg))}70%{transform:translate3d(3px,0,0) rotateX(-16deg) rotateY(20deg) rotateX(calc(var(--rx) + 10deg)) rotateY(var(--ry))}100%{transform:rotateX(-16deg) rotateY(20deg) rotateX(var(--rx)) rotateY(var(--ry))}}
 #bd{width:100%;height:auto;display:block;user-select:none}
 .board{position:relative}
+#bdice{position:absolute;left:8px;top:6px;z-index:2;display:flex;flex-direction:column;align-items:center;background:#1c1612d9;border:2px solid #ffd166;border-radius:14px;padding:2px 10px 4px;pointer-events:none;color:#fff;box-shadow:0 6px 14px #0007}
+#bdice[hidden]{display:none}
+@media(max-height:760px){#bdice{left:2px;top:0;padding:0 8px 2px}#bdice .bdn{font-size:24px!important}#bdice small{font-size:10px!important}}
+#bdice .bdn{font-size:30px;font-weight:800;line-height:1.05;color:#ffd166}#bdice .bdn.seven{color:#ff8a7a}#bdice small{font-size:11px;font-weight:800;opacity:.9;white-space:nowrap}
 #banner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.8);background:#1c1612e6;color:#fff;font-weight:800;font-size:clamp(22px,6vw,34px);padding:10px 26px;border-radius:16px;border:2px solid #ffd166;opacity:0;pointer-events:none;white-space:nowrap;z-index:2}
 #banner.show{animation:ban 1.5s ease forwards}
 @keyframes ban{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+.halo{opacity:.95}.halo path,.halo rect{stroke:#fff;stroke-width:4.5}.halo ellipse{display:none}
 .hitg{fill:#ffe27a;fill-opacity:0;stroke:#ffd166;stroke-width:5;animation:hitg 2.2s ease-out both;pointer-events:none}
 @keyframes hitg{0%{fill-opacity:.65;stroke-opacity:1}20%{fill-opacity:.35}100%{fill-opacity:0;stroke-opacity:0}}
 .hitr{fill:none;stroke:#fff6b0;stroke-width:4;transform-box:fill-box;transform-origin:center;animation:hitr 1.2s ease-out both;pointer-events:none}
@@ -143,7 +148,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 .flash{fill:#fff6c8;fill-opacity:0;stroke:#fff3a6;stroke-width:4;animation:fl 1.8s ease-out forwards;pointer-events:none}
 @keyframes fl{0%{fill-opacity:.55;stroke-opacity:1}100%{fill-opacity:0;stroke-opacity:0}}
 #bd text{font-family:inherit;text-anchor:middle;font-weight:800}
-.num{font-size:16px;fill:#2b2118;font-family:Georgia,'Times New Roman',serif!important;font-weight:700!important}.num.hot{fill:#c8102e}
+.num{font-size:20px;fill:#1c140c;font-family:Georgia,'Times New Roman',serif!important;font-weight:700!important}.num.hot{fill:#c8102e}
 .pt{font-size:11px}
 .hl{fill:#fff;stroke:#2b2118;stroke-width:2;animation:pu 1s steps(2,jump-none) infinite alternate;pointer-events:none}
 .hlr{fill:none;stroke:#fff;stroke-width:3;animation:pu 1s steps(2,jump-none) infinite alternate;pointer-events:none}
@@ -167,7 +172,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 <header><h1>ハニカム開拓<small>CPU 3人と島を開拓する、10点先取のボードゲーム</small></h1><button id="new">新しいゲーム</button></header>
 <main class="play">
 <div id="pl"></div>
-<div class="board" id="board"><div id="banner" aria-live="polite"></div><div id="pop" aria-live="polite"></div><div class="stage"><svg id="bd" viewBox="-258 -248 516 496" role="img" aria-label="ゲーム盤"><g id="sb"></g><g id="dy"></g><g id="rob" pointer-events="none"><g id="robi"></g></g></svg></div></div>
+<div class="board" id="board"><div id="banner" aria-live="polite"></div><div id="bdice" aria-live="polite"></div><div id="pop" aria-live="polite"></div><div class="stage"><svg id="bd" viewBox="-258 -248 516 496" role="img" aria-label="ゲーム盤"><g id="sb"></g><g id="dy"></g><g id="rob" pointer-events="none"><g id="robi"></g></g></svg></div></div>
 <div id="reveal" hidden></div>
 <div class="stbar"><span id="dice"></span><span id="st">島をつくっています…</span><button id="stX" hidden>やめる</button></div>
 </main>
@@ -197,6 +202,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 #stX{margin-left:auto;flex:none;background:#fff;color:var(--ink);font-weight:800;padding:0 14px;min-height:40px;border:2px solid #ffd166}
 #stX[hidden]{display:none}
 .lvb{position:absolute;top:-13px;right:6px;font-size:11px;font-weight:800;background:#ffd166;color:#3a2600;border-radius:6px;padding:0 5px;line-height:16px;box-shadow:0 2px 4px #0005;z-index:1}
+.offer{display:grid;grid-template-columns:1fr 1fr;gap:10px}.offer .ri{font-weight:800;margin-bottom:4px}.offer .ri svg{width:34px;height:28px}
 .slot{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);padding:4px 10px;text-align:start}
 .slot .face{width:38px;height:38px;flex:none}.slot b{display:block;font-size:15px}.slot small{font-size:13px;opacity:.75}
 .presets{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}.presets span{font-weight:800;font-size:13px;margin-right:2px}
@@ -242,6 +248,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 .acts button.off{opacity:.45}
 .tg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:800;min-height:44px;cursor:pointer}
 .tg input{width:22px;height:22px;accent-color:var(--coral)}
+.tg.big{background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 12px;margin:0 0 10px}
 .cost{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.cost .sw{width:11px;height:11px}
 #bRoll{background:var(--coral);color:#fff;border-color:var(--coral)}
 #bEnd{background:var(--sea);color:#fff;border-color:var(--sea)}
@@ -281,6 +288,7 @@ details ul{padding-left:18px;margin:6px 0 0}
 <details class="ref"><summary>発展カードの種類と効果</summary><div id="devRef"></div></details></section>
 <section id="secLog"><h2>記録</h2><ul id="log"></ul></section>
 <section class="cfg"><h2>設定</h2>
+<label class="tg big"><input type="checkbox" id="revealChk"> CPUの手札を見せる（練習用）</label>
 <div class="seg" data-k="speed"><span>CPUの速さ</span><button data-v="slow">ゆっくり</button><button data-v="normal">ふつう</button><button data-v="fast">はやい</button></div>
 <div class="opp"><span class="ot">対戦相手</span><div id="oppSlots"></div>
 <div class="presets"><span>おまかせ</span><button data-p="easy">やさしめ</button><button data-p="normal">ふつう</button><button data-p="hard">つよめ</button><button data-p="max">最強</button></div>
@@ -289,7 +297,6 @@ details ul{padding-left:18px;margin:6px 0 0}
 <div class="seg" data-k="view"><span>盤面の見た目</span><button data-v="3d">立体</button><button data-v="flat">真上から</button></div>
 <div class="seg" data-k="amb"><span>背景アニメ（波・風車など）</span><button data-v="1">オン</button><button data-v="0">オフ</button></div>
 <div class="seg" data-k="hint"><span>おすすめ表示</span><button data-v="1">オン</button><button data-v="0">オフ</button></div>
-<label class="tg"><input type="checkbox" id="reveal"> CPUの手札を見せる（練習用）</label>
 <button id="new2" class="close">新しいゲームを始める</button>
 <p class="note">背景アニメをオンにすると、機種によっては盤面の動きが重くなります。<br>ゲームは自分の番に自動保存され、開き直すと続きから遊べます。</p></section>
 <details><summary>ルールのおさらい</summary><ul>
@@ -355,6 +362,11 @@ details ul{padding-left:18px;margin:6px 0 0}
   .more.open{transform:none}
   .sheethead{display:flex;position:sticky;top:0;background:var(--sand);justify-content:space-between;align-items:center;padding:10px 0;z-index:1;border-bottom:1px solid var(--line)}
   .sheethead button{background:var(--ink);color:#fff;padding:0 16px;font-weight:800}
+}
+@media(max-width:879px) and (max-height:760px) and (orientation:portrait){
+  header{display:none}
+  .board.d3 #bd{width:min(100%,calc((100dvh - var(--dockH,190px) - 200px) * 1.2));min-width:200px}
+  #bd{min-width:200px}
 }
 @media(orientation:landscape) and (max-height:560px){
   body{padding-bottom:0}
@@ -637,13 +649,138 @@ async function playDev(pi,idx){
     if(p.cpu){for(let k=0;k<2;k++){const r=cpuWants(pi,1,true)[0];if(!r)break;p.res[r]++;picks.push(r)}}else pre.forEach(r=>{if(bank(r)>0){p.res[r]++;picks.push(r)}});
     log(`${nm(pi)}が${picks.length?picks.map(r=>RN[r]).join('と')+'を獲得':'何も得られなかった（銀行が空）'}`);ent.txt=picks.length?picks.map(r=>RN[r]).join('と')+'をもらった':'銀行が空で何ももらえなかった';
   }else if(d.t==='mono'){
-    const r=p.cpu?cpuWants(pi,1)[0]:pre;let n=0;
+    const r=p.cpu?(SM(pi)&&monoPick(pi).r||cpuWants(pi,1)[0]):pre;let n=0;
     P.forEach((q,i)=>{if(i!==pi){n+=q.res[r];q.res[r]=0}});p.res[r]+=n;log(`${nm(pi)}が${RN[r]}を${n}枚独占`);ent.txt=`全員から${RN[r]}を${n}枚集めた`;if(pi!==0&&n)banner(`${P[pi].name}が${RN[r]}を独占！`);
   }
   checkWin();render();
 }
 
 /* ---- CPU ---- */
+/* ---- smarter CPU (v2). legacy flag keeps the old behaviour for benchmarking ---- */
+const SM=pi=>!(P[pi]&&P[pi].legacy);
+function income(pi,skipRobber){const inc={wood:0,brick:0,sheep:0,wheat:0,ore:0};verts.forEach(V=>{if(V.owner!==pi)return;V.hexes.forEach(h=>{const H=hexes[h];if(H.res==='desert'||(h===G.robber&&!skipRobber))return;inc[H.res]+=pips(H.num)/36*(V.city?2:1)})});return inc}
+function scarcity(){const t={wood:0,brick:0,sheep:0,wheat:0,ore:0};hexes.forEach(H=>{if(H.res!=='desert')t[H.res]+=pips(H.num)});const avg=R.reduce((s,r)=>s+t[r],0)/5,o={};R.forEach(r=>o[r]=Math.sqrt(avg/Math.max(1,t[r])));return o}
+function resW(pi){const sc=scarcity(),inc=income(pi,true),late=vp(pi,false)>=5,o={};
+  const ph={wood:late?.9:1.15,brick:late?.9:1.15,sheep:1,wheat:late?1.2:1.05,ore:late?1.25:.95};
+  R.forEach(r=>o[r]=sc[r]*ph[r]*(inc[r]<.05?1.4:inc[r]>.28?.82:1));return o}
+function numsOf(pi){const s=new Set();verts.forEach(V=>{if(V.owner===pi)V.hexes.forEach(h=>{if(hexes[h].num)s.add(hexes[h].num)})});return s}
+function scoreV2(v,pi,w){
+  w=w||resW(pi);const V=verts[v],inc=income(pi,true),nums=numsOf(pi),seen=new Set();let s=0;
+  for(const h of V.hexes){const H=hexes[h];if(H.res==='desert')continue;let q=pips(H.num)*w[H.res]*(h===G.robber?.45:1);if(nums.has(H.num))q*=.88;s+=q;seen.add(H.res)}
+  s+=seen.size*.45;
+  if(V.port){if(V.port==='any')s+=1.1;else s+=inc[V.port]*36*.45+.3}
+  return s;
+}
+function roadGain(pi,e){const E=edges[e];if(E.owner!==null)return 0;const b=roadLen(pi);E.owner=pi;const a=roadLen(pi);E.owner=null;return a-b}
+function lrNeed(pi){const L=P.map((_,i)=>roadLen(i)),mine=L[pi],other=Math.max(...L.filter((_,i)=>i!==pi));if(G.lr===pi)return 0;return Math.max(5,other+1)-mine}
+function bestRoad2(pi,forLR){
+  const es=vRoads(pi,false);if(!es.length)return null;const w=resW(pi);
+  return bestOf(es,e=>{const E=edges[e];let s=0;
+    for(const x of[E.a,E.b]){if(verts[x].owner!==null&&verts[x].owner!==pi)continue;
+      if(verts[x].owner===null&&spotFree(x))s=Math.max(s,scoreV2(x,pi,w));
+      for(const y of verts[x].adj){if(spotFree(y))s=Math.max(s,scoreV2(y,pi,w)*.7);for(const z of verts[y].adj)if(z!==x&&spotFree(z))s=Math.max(s,scoreV2(z,pi,w)*.45)}}
+    if(forLR)s+=roadGain(pi,e)*12;
+    return s+Math.random()*AI(pi).noise*.3});
+}
+function plan(pi){
+  const p=P[pi],a=AI(pi),inc=income(pi),myvp=vp(pi,false),w=resW(pi);
+  const tradeRate=R.reduce((s,r)=>s+inc[r]*4,0)/4;
+  const T=c=>{let t=0;for(const r in c){const d=Math.max(0,c[r]-p.res[r]);if(d)t=Math.max(t,d/(inc[r]*4+tradeRate*.6+.03))}return t};
+  const o=[];
+  const cs=vCities(pi);if(cs.length)o.push({t:'city',v:1.05+Math.max(...cs.map(v=>verts[v].hexes.reduce((s,h)=>s+pips(hexes[h].num)*(w[hexes[h].res]||0),0)))/30,T:T(COST.city)});
+  const sp=vSettles(pi,false);if(sp.length)o.push({t:'settle',v:1+Math.max(...sp.map(v=>scoreV2(v,pi,w)))/14,T:T(COST.settle)});
+  if(vRoads(pi,false).length){let v=0;
+    if(!sp.length&&p.settles)v=.55+.25*Math.min(1,(p.settles+p.cities)/5);
+    const need=lrNeed(pi);if(need>0&&need<=3&&roadLen(pi)>=3)v=Math.max(v,(2/need)*.55);
+    if(v>0)o.push({t:'road',v,T:T(COST.road)})}
+  if(G.deck.length){let v=.5;const K=P.map(q=>q.knights),mk=Math.max(...K.filter((_,i)=>i!==pi)),kh=p.knights+p.dev.filter(d=>d.t==='knight').length;
+    if(G.la!==pi&&kh+1>=Math.max(3,mk+1))v+=.45;if(myvp>=7)v+=.2;if(!sp.length&&!cs.length)v+=.2;o.push({t:'dev',v,T:T(COST.dev)})}
+  if(!o.length)return{t:'dev'};
+  o.forEach(x=>x.u=x.v/(x.T+1)*(1+(Math.random()-.5)*a.noise*.06));
+  return o.sort((x,y)=>y.u-x.u)[0];
+}
+function cpuAcceptFrom(ci,from,gv,wv){
+  const q=P[ci],a=AI(ci);if(R.some(r=>(wv[r]||0)>q.res[r]))return false;
+  if(vp(from,from!==0&&from!==ci)>=a.refuseAt)return false;
+  const v=cpuVal(ci),sum=o=>R.reduce((s,r)=>s+(o[r]||0)*v[r],0);return sum(gv)-sum(wv)>a.margin+.001;
+}
+function exchange(a,b,gv,wv){R.forEach(r=>{P[a].res[r]+=(wv[r]||0)-(gv[r]||0);P[b].res[r]+=(gv[r]||0)-(wv[r]||0)})}
+async function cpuTradePlayers(pi,t){
+  const a=AI(pi);if(G.tradedBy===pi||Math.random()>a.t)return false;
+  const p=P[pi],c=COST[t],need=R.filter(r=>(c[r]||0)>p.res[r]),d=need.reduce((s,r)=>s+c[r]-p.res[r],0);if(!d||d>2)return false;
+  const want=need[0],sur=R.filter(r=>p.res[r]>(c[r]||0)&&r!==want).sort((x,y)=>(p.res[y]-(c[y]||0))-(p.res[x]-(c[x]||0)));if(!sur.length)return false;
+  G.tradedBy=pi;const give=sur[0],spare=p.res[give]-(c[give]||0),desc=o=>R.filter(r=>o[r]).map(r=>RN[r]+o[r]).join('・');
+  for(const gn of[1,2]){if(spare<gn)break;const gv={[give]:gn},wv={[want]:1};
+    for(const ci of shuffle([0,1,2,3].filter(i=>i!==pi))){
+      if(P[ci].cpu){if(cpuAcceptFrom(ci,pi,gv,wv)){exchange(pi,ci,gv,wv);log(`${nm(pi)}と${nm(ci)}が交換：${desc(gv)} ⇄ ${desc(wv)}`);return true}}
+      else if(cnt(P[0])>0&&vp(0,false)<a.refuseAt+1&&Math.random()<.7){
+        const ok=await humanOffer(pi,gv,wv);if(ok){exchange(pi,0,gv,wv);log(`${nm(pi)}と${nm(0)}が交換：${desc(gv)} ⇄ ${desc(wv)}`);say(pi,'accept');return true}
+        return false}
+    }}
+  return false;
+}
+function humanOffer(pi,gv,wv){
+  if(window.__autoOffer)return Promise.resolve(window.__autoOffer(pi,gv,wv));
+  return new Promise(res=>{const m=$('modal'),can=R.every(r=>P[0].res[r]>=(wv[r]||0)),desc=o=>R.filter(r=>o[r]).map(r=>`<span class="ri">${icon(r)}${RN[r]}×${o[r]}</span>`).join('');
+    m.innerHTML=`<div class="box"><div class="sp">${faceSVG(P[pi].lv,'pface')}<div><h3>${P[pi].name}からの交換提案</h3><p class="note">Lv${P[pi].lv}・${CHAR[P[pi].lv-1].kind}</p></div></div>
+    <div class="offer"><div><p class="lab">あなたがもらう</p>${desc(gv)}</div><div><p class="lab">あなたが出す</p>${desc(wv)}</div></div>
+    <button class="go" data-y ${can?'':'disabled'}>${can?'受ける':'その資源を持っていません'}</button><button class="close" data-n>断る</button></div>`;
+    m.hidden=false;SFX.turn();m.onclick=e=>{const y=e.target.closest('[data-y]'),n=e.target.closest('[data-n]');if((y&&!y.disabled)||n){m.hidden=true;m.onclick=null;res(!!y)}}});
+}
+function cpuDiscard2(pi,n){const p=P[pi],c=COST[cpuTarget(pi)],w=resW(pi);for(let k=0;k<n;k++){const r=R.filter(x=>p.res[x]>0).sort((x,y)=>((p.res[y]-(c[y]||0))-(p.res[x]-(c[x]||0)))||(w[x]-w[y]))[0];p.res[r]--}}
+function cpuRobberHex2(pi){
+  let best=null,bs=-1e9;
+  hexes.forEach((H,h)=>{if(h===G.robber||!H.num)return;let s=0,mine=false;
+    H.verts.forEach(v=>{const o=verts[v].owner;if(o===null)return;if(o===pi){mine=true;return}const pv=vp(o,true)+(G.lr===o||G.la===o?0:0);s+=(verts[v].city?2:1)*Math.pow(1+pv,1.6)*(cnt(P[o])>0?1.15:1)*(o===0?AI(pi).rob:1)});
+    s=s*pips(H.num)-(mine?400:0)+Math.random()*.1;if(s>bs){bs=s;best=h}});
+  return best??cpuRobberHexL(pi);
+}
+function setupPick(pi){
+  const a=AI(pi),cand=vSettles(pi,true),first=!verts.some(V=>V.owner===pi);
+  if(!first||a.t<.35)return bestOf(cand,x=>scoreV2(x,pi)+Math.random()*a.noise);
+  const top=[...cand].sort((x,y)=>scoreV2(y,pi)-scoreV2(x,pi)).slice(0,10);
+  return bestOf(top,x=>{verts[x].owner=pi;const rest=vSettles(pi,true).filter(y=>y!==x);
+    // opponents (3 picks in snake order) will likely take some of the best remaining spots
+    const sc=rest.map(y=>scoreV2(y,pi)).sort((p,q)=>q-p);verts[x].owner=null;
+    const second=sc[Math.min(sc.length-1,pi===3?0:(3-pi)*2-1)]||0;
+    return scoreV2(x,pi)+.75*second+Math.random()*a.noise*.3});
+}
+function monoPick(pi){let best=null,bv=0;R.forEach(r=>{let e=0;P.forEach((q,j)=>{if(j===pi)return;const inc=income(j),tot=R.reduce((s,x)=>s+inc[x],0)||1;e+=cnt(q)*inc[r]/tot});if(e>bv){bv=e;best=r}});return{r:best,e:bv}}
+
+function cpuTarget(pi){return SM(pi)?plan(pi).t:cpuTargetL(pi)}
+function cpuRobberHex(pi){return SM(pi)?cpuRobberHex2(pi):cpuRobberHexL(pi)}
+function cpuDiscard(pi,n){return SM(pi)?cpuDiscard2(pi,n):cpuDiscardL(pi,n)}
+async function cpuAct(pi){
+  if(!SM(pi))return cpuActL(pi);
+  const p=P[pi],a=AI(pi),w=resW(pi);
+  if(has(p,COST.city)){const vs=vCities(pi);if(vs.length){const v=bestOf(vs,x=>verts[x].hexes.reduce((s,h)=>s+pips(hexes[h].num)*(w[hexes[h].res]||0),0));pay(p,COST.city);placeCity(pi,v);log(`${nm(pi)}が都市を建設`);if(Math.random()<.6)say(pi,'city');return true}}
+  if(has(p,COST.settle)){const vs=vSettles(pi,false);if(vs.length){const v=bestOf(vs,x=>scoreV2(x,pi,w)+Math.random()*a.noise);pay(p,COST.settle);placeSettle(pi,v);log(`${nm(pi)}が開拓地を建設`);updateLR();return true}}
+  const pl=plan(pi),t=pl.t;
+  const road=forLR=>{const e=bestRoad2(pi,forLR);if(e==null)return false;pay(p,COST.road);placeRoad(pi,e);log(`${nm(pi)}が道を建設`);updateLR();return true};
+  if(t==='road'&&has(p,COST.road)&&road(lrNeed(pi)>0&&lrNeed(pi)<=3&&vSettles(pi,false).length>0))return true;
+  if(t==='dev'&&G.deck.length&&has(p,COST.dev)){buyDev(pi);return true}
+  if(await cpuTradePlayers(pi,t))return true;
+  if(cpuBankTrade(pi,t))return true;
+  if(a.t>=.5&&(t==='city'||t==='settle')){const c=COST[t],nd=R.filter(r=>(c[r]||0)>p.res[r]&&bank(r)>0),inc=income(pi);
+    const g=R.map(r=>({r,k:rate(pi,r),s:p.res[r]-(c[r]||0)})).filter(x=>x.s>=x.k).sort((x,y)=>y.s/y.k-x.s/x.k)[0];
+    if(g&&nd.length){const r=nd.sort((x,y)=>inc[x]-inc[y])[0];if(inc[r]<.1){p.res[g.r]-=g.k;p.res[r]++;log(`${nm(pi)}が${RN[g.r]}${g.k}枚を${RN[r]}1枚に交換`);return true}}}
+  if(cnt(p)>7){
+    if(G.deck.length&&has(p,COST.dev)){buyDev(pi);return true}
+    if(has(p,COST.road)&&vRoads(pi,false).length&&road(false))return true;
+    const c=COST[t],g=R.map(r=>({r,k:rate(pi,r),s:p.res[r]-(c[r]||0)})).filter(x=>x.s>=x.k).sort((x,y)=>y.s/y.k-x.s/x.k)[0],nd=R.find(r=>(c[r]||0)>p.res[r]&&bank(r)>0);
+    if(g&&nd){p.res[g.r]-=g.k;p.res[nd]++;log(`${nm(pi)}が${RN[g.r]}${g.k}枚を${RN[nd]}1枚に交換`);return true}
+  }
+  return false;
+}
+async function cpuMaybeDev(pi){
+  if(!SM(pi))return cpuMaybeDevL(pi);
+  const p=P[pi],a=AI(pi),ok=t=>p.dev.findIndex(d=>d.t===t&&d.turn<G.turnNo);let i;
+  const K=P.map(q=>q.knights),mk=Math.max(...K.filter((_,j)=>j!==pi));
+  if((i=ok('knight'))>=0){const gainLA=G.la!==pi&&p.knights+1>=Math.max(3,mk+1),blocked=hexes[G.robber].verts.some(v=>verts[v].owner===pi);if(gainLA||blocked||Math.random()<.3+.4*a.t)return playDev(pi,i)}
+  if((i=ok('road'))>=0&&p.roads>=2&&vRoads(pi,false).length&&(!vSettles(pi,false).length||(lrNeed(pi)>0&&lrNeed(pi)<=2)))return playDev(pi,i);
+  if((i=ok('plenty'))>=0){const c=COST[cpuTarget(pi)];if(def(p,c)<=2||Math.random()<.5)return playDev(pi,i)}
+  if((i=ok('mono'))>=0){const m=monoPick(pi);if(m.r&&m.e>=3)return playDev(pi,i)}
+}
 function prodSet(pi){const s=new Set();verts.forEach(V=>{if(V.owner===pi)V.hexes.forEach(h=>s.add(hexes[h].res))});return s}
 function scoreV(v,pi){
   const V=verts[v],have=prodSet(pi),seen=new Set();let s=0;
@@ -654,7 +791,7 @@ function bestRoad(pi){
   const es=vRoads(pi,false);if(!es.length)return null;
   return bestOf(es,e=>{const E=edges[e];let s=0;for(const w of[E.a,E.b]){if(verts[w].owner!==null)continue;if(spotFree(w))s=Math.max(s,scoreV(w,pi));for(const x of verts[w].adj)if(spotFree(x))s=Math.max(s,scoreV(x,pi)*.6)}return s+Math.random()*.5});
 }
-function cpuTarget(pi){
+function cpuTargetL(pi){
   const p=P[pi],o=[];
   if(vCities(pi).length)o.push(['city',0]);
   const spots=vSettles(pi,false).length;if(spots)o.push(['settle',0]);
@@ -676,15 +813,15 @@ function cpuBankTrade(pi,t){
   p.res[g.r]-=g.k;p.res[need]++;log(`${nm(pi)}が${RN[g.r]}${g.k}枚を${RN[need]}1枚に交換`);return true;
 }
 function cpuWants(pi,n,fromBank){const p=P[pi],c=COST[cpuTarget(pi)],tmp={...p.res},out=[];while(out.length<n){const ok=r=>!fromBank||bank(r)>0;const r=R.find(r=>(c[r]||0)>tmp[r]&&ok(r))||shuffle(['ore','wheat','sheep','wood','brick']).find(ok);if(!r)break;out.push(r);tmp[r]++}return out}
-function cpuDiscard(pi,n){const p=P[pi];for(let k=0;k<n;k++){const r=R.reduce((a,b)=>p.res[b]>p.res[a]?b:a);p.res[r]--}}
-function cpuRobberHex(pi){
+function cpuDiscardL(pi,n){const p=P[pi];for(let k=0;k<n;k++){const r=R.reduce((a,b)=>p.res[b]>p.res[a]?b:a);p.res[r]--}}
+function cpuRobberHexL(pi){
   let best=null,bs=-1e9;
   hexes.forEach((H,h)=>{if(h===G.robber)return;let s=0,mine=false;
     H.verts.forEach(v=>{const o=verts[v].owner;if(o===null)return;if(o===pi)mine=true;else s+=(verts[v].city?2:1)*(1+vp(o,true)*.3)*(o===0?AI(pi).rob:1)});
     s=s*pips(H.num)-(mine?50:0)+Math.random()*.1;if(s>bs){bs=s;best=h}});
   return best;
 }
-function cpuAct(pi){
+function cpuActL(pi){
   const p=P[pi];
   if(has(p,COST.city)){const vs=vCities(pi);if(vs.length){const v=bestOf(vs,vPips);pay(p,COST.city);placeCity(pi,v);log(`${nm(pi)}が都市を建設`);if(Math.random()<.6)say(pi,'city');return true}}
   if(has(p,COST.settle)){const vs=vSettles(pi,false);if(vs.length){const v=bestOf(vs,x=>scoreV(x,pi)+Math.random()*AI(pi).noise);pay(p,COST.settle);placeSettle(pi,v);log(`${nm(pi)}が開拓地を建設`);updateLR();return true}}
@@ -696,7 +833,7 @@ function cpuAct(pi){
   if(cnt(p)>7){if(G.deck.length&&has(p,COST.dev)){buyDev(pi);return true}if(has(p,COST.road)&&road())return true}
   return false;
 }
-async function cpuMaybeDev(pi){
+async function cpuMaybeDevL(pi){
   const p=P[pi],ok=t=>p.dev.findIndex(d=>d.t===t&&d.turn<G.turnNo);let i;
   if((i=ok('knight'))>=0&&(hexes[G.robber].verts.some(v=>verts[v].owner===pi)||Math.random()<.35))return playDev(pi,i);
   if((i=ok('road'))>=0&&p.roads>=2&&vRoads(pi,false).length&&!vSettles(pi,false).length)return playDev(pi,i);
@@ -710,7 +847,8 @@ async function cpuTurn(){
   if(G.phase!=='main')return;
   await doRoll();await sleep(650);
   if(!G.devPlayed){await cpuMaybeDev(pi);render();checkWin();if(G.phase!=='main')return}
-  for(let k=0;k<14;k++){if(Math.random()<AI(pi).skip)break;if(!cpuAct(pi))break;checkWin();render();if(G.phase!=='main')return;await sleep(500)}
+  G.tradedBy=-1;
+  for(let k=0;k<14;k++){if(Math.random()<AI(pi).skip)break;if(!(await cpuAct(pi)))break;checkWin();render();if(G.phase!=='main')return;await sleep(500)}
   await sleep(250);
 }
 
@@ -720,12 +858,12 @@ async function gameLoop(){
   for(let k=0;k<8;k++){
     G.cur=order[k];G.round=k<4?1:2;render();
     const pi=G.cur;let v,e;
-    if(P[pi].cpu){await sleep(450);v=bestOf(vSettles(pi,true),x=>scoreV(x,pi)+Math.random()*AI(pi).noise)}else v=await waitHuman('setupV');
+    if(P[pi].cpu){await sleep(450);v=SM(pi)?setupPick(pi):bestOf(vSettles(pi,true),x=>scoreV(x,pi)+Math.random()*AI(pi).noise)}else v=await waitHuman('setupV');
     placeSettle(pi,v);G.lastV=v;
     let got=[];
     if(G.round===2)verts[v].hexes.forEach(h=>{const r=hexes[h].res;if(r!=='desert'){P[pi].res[r]++;got.push(RN[r])}});
     render();
-    if(P[pi].cpu){await sleep(300);e=bestOf(vRoads(pi,true),x=>{const E=edges[x],w=E.a===v?E.b:E.a;return Math.max(0,...verts[w].adj.filter(spotFree).map(y=>scoreV(y,pi)))+Math.random()*.2})}else e=await waitHuman('setupE');
+    if(P[pi].cpu){await sleep(300);e=bestOf(vRoads(pi,true),x=>{const E=edges[x],w=E.a===v?E.b:E.a;return Math.max(0,...verts[w].adj.filter(spotFree).map(y=>SM(pi)?scoreV2(y,pi):scoreV(y,pi)))+Math.random()*.2})}else e=await waitHuman('setupE');
     placeRoad(pi,e);log(`${nm(pi)}が開拓地と道を配置${got.length?'（'+got.join('・')+'を獲得）':''}`);render();
   }
   G.phase='main';G.cur=0;G.lastV=null;log('配置完了。ゲーム開始！');
@@ -736,7 +874,8 @@ async function mainLoop(resume){
     if(!resume){G.turnNo++;G.rolled=false;G.devPlayed=false;G.mode=null;G.dice=null}
     resume=false;render();
     checkWin();if(G.phase!=='main')break;
-    if(!P[G.cur].cpu){banner('あなたの番');SFX.turn();save()}
+    if(!P[G.cur].cpu){banner('あなたの番');SFX.turn()}
+    save();
     if(P[G.cur].cpu)await cpuTurn();else await new Promise(r=>humanDone=r);
     humanDone=null;
     if(G.phase!=='main')break;
@@ -880,9 +1019,9 @@ function art(H,i){
   return o.join('');
 }
 function tok(H){
-  const x=H.x,y=H.y+4,hot=H.num===6||H.num===8,k=pips(H.num);let d='';
-  for(let i=0;i<k;i++)d+=`<circle cx="${f1(x+(i-(k-1)/2)*3.6)}" cy="${y+9.5}" r="1.3" fill="${hot?'#c8102e':'#3a2c1c'}"/>`;
-  return`<ellipse cx="${x+1.5}" cy="${y+5.5}" rx="16.5" ry="15" fill="#0005"/><circle cx="${x}" cy="${y+2.6}" r="16" fill="#9c7a45"/><circle cx="${x}" cy="${y}" r="16" fill="url(#gTok)" stroke="#8a6d3b" stroke-width="1.2"/><text x="${x}" y="${y+4.5}" class="num${hot?' hot':''}">${H.num}</text>${d}`;
+  const x=H.x,y=H.y+4,hot=H.num===6||H.num===8,k=pips(H.num),R0=19;let d='';
+  for(let i=0;i<k;i++)d+=`<circle cx="${f1(x+(i-(k-1)/2)*4.4)}" cy="${y+11.5}" r="1.8" fill="${hot?'#c8102e':'#3a2c1c'}"/>`;
+  return`<ellipse cx="${x+1.5}" cy="${y+6}" rx="${R0+.5}" ry="${R0-1}" fill="#0005"/><circle cx="${x}" cy="${y+2.8}" r="${R0}" fill="#9c7a45"/><circle cx="${x}" cy="${y}" r="${R0}" fill="url(#gTok)" stroke="#6b5030" stroke-width="1.4"/><text x="${x}" y="${y+5.5}" class="num${hot?' hot':''}">${H.num}</text>${d}`;
 }
 let lastRob=-1,noiseU='';
 function noiseURL(){if(noiseU)return noiseU;try{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),d=x.createImageData(64,64);for(let i=0;i<d.data.length;i+=4){const v=Math.random();d.data[i]=d.data[i+1]=d.data[i+2]=v<.5?0:255;d.data[i+3]=Math.floor(Math.abs(v-.5)*70)}x.putImageData(d,0,0);noiseU=c.toDataURL()}catch(e){noiseU='data:,'}return noiseU}
@@ -931,8 +1070,8 @@ function drawBoard(){
   const RH=hexes[G.robber];
   o.push(`<polygon points="${hp(RH.x,RH.y,S*.96)}" fill="#000" fill-opacity=".38" pointer-events="none"/>`);
   if(G.flash&&Date.now()-G.flash.at<1800){const el=Date.now()-G.flash.at;G.flash.h.forEach(h=>{const H=hexes[h];o.push(`<polygon class="flash" style="animation-delay:-${el}ms" points="${hp(H.x,H.y,S*.9)}"/>`)})}
-  edges.forEach(E=>{if(E.owner===null)return;const c=P[E.owner].color;o.push(`<line ${seg(E,.15)} stroke="#0006" stroke-width="11.5" stroke-linecap="round" transform="translate(1.5 2.5)"/><line ${seg(E,.15)} stroke="#1c1612" stroke-width="11.5" stroke-linecap="round"/><line ${seg(E,.15)} stroke="${c}" stroke-width="8" stroke-linecap="round"${an('e'+edges.indexOf(E))>=0?` pathLength="1" class="grow" style="animation-delay:-${an('e'+edges.indexOf(E))}ms"`:''}/><line ${seg(E,.18)} stroke="#fff" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round" transform="translate(-.8 -1.2)"/>`)});
-  verts.map((V,i)=>i).filter(i=>verts[i].owner!==null).sort((a,b)=>verts[a].y-verts[b].y).forEach(i=>{const V=verts[i],a=an('v'+i),by=V.y+9;let inner=`<g transform="translate(${f1(V.x)} ${f1(by)}) scale(1.28 ${f1(1.28*K3())}) translate(${f1(-V.x)} ${f1(-by)})">${piece(V,P[V.owner].color)}</g>`;if(V.owner===0&&G.hit&&now-G.hit.at<1400&&V.hexes.some(h=>G.hit.h.includes(h)))inner=`<g class="bnc" style="animation-delay:-${now-G.hit.at}ms">${inner}</g>`;inner=`<g data-pv="${i}">${inner}</g>`;o.push(a>=0?`<g class="drop" style="animation-delay:-${a}ms">${inner}</g>`:inner)});
+  edges.forEach(E=>{if(E.owner===null)return;const c=P[E.owner].color;o.push(`<line ${seg(E,.15)} stroke="#0006" stroke-width="11.5" stroke-linecap="round" transform="translate(1.5 2.5)"/><line ${seg(E,.15)} stroke="#fff" stroke-opacity=".85" stroke-width="15" stroke-linecap="round"/><line ${seg(E,.15)} stroke="#1c1612" stroke-width="12" stroke-linecap="round"/><line ${seg(E,.15)} stroke="${c}" stroke-width="8.5" stroke-linecap="round"${an('e'+edges.indexOf(E))>=0?` pathLength="1" class="grow" style="animation-delay:-${an('e'+edges.indexOf(E))}ms"`:''}/><line ${seg(E,.18)} stroke="#fff" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round" transform="translate(-.8 -1.2)"/>`)});
+  verts.map((V,i)=>i).filter(i=>verts[i].owner!==null).sort((a,b)=>verts[a].y-verts[b].y).forEach(i=>{const V=verts[i],a=an('v'+i),by=V.y+9;const PS=V.city?1.55:1.6;let inner=`<g transform="translate(${f1(V.x)} ${f1(by)}) scale(${PS} ${f1(PS*K3())}) translate(${f1(-V.x)} ${f1(-by)})"><g class="halo">${piece(V,'#fff')}</g>${piece(V,P[V.owner].color)}</g>`;if(V.owner===0&&G.hit&&now-G.hit.at<1400&&V.hexes.some(h=>G.hit.h.includes(h)))inner=`<g class="bnc" style="animation-delay:-${now-G.hit.at}ms">${inner}</g>`;inner=`<g data-pv="${i}">${inner}</g>`;o.push(a>=0?`<g class="drop" style="animation-delay:-${a}ms">${inner}</g>`:inner)});
   const rob=$('rob'),rx=RH.x+26,ry=RH.y+4;rob.style.transform=`translate(${f1(rx)}px,${f1(ry)}px)`;$('robi').setAttribute('transform',`scale(1.15 ${f1(1.15*K3())})`);
   if(lastRob!==G.robber){const ri=$('robi').firstElementChild;if(lastRob>=0&&ri){ri.classList.remove('hop');void ri.getBoundingClientRect();ri.classList.add('hop')}else rob.style.transition='none';if(lastRob<0)requestAnimationFrame(()=>rob.style.transition='');lastRob=G.robber}
   if(G.hit&&now-G.hit.at<2200){const el=now-G.hit.at,dl=`style="animation-delay:-${el}ms"`;
@@ -996,6 +1135,7 @@ function render(){
   const nt=G.note&&Date.now()-G.note.at<4000&&G.cur===0&&G.phase==='main';if(nt)s=G.note.m;
   $('st').textContent=s;
   {const myT=G.phase==='main'&&G.cur===0;const cx=myT&&((['road','settle','city'].includes(G.mode)&&!pend)||(pend&&pend.kind==='robber'&&G.cancelable==='knight')||(G.mode==='free'&&G.free===2&&G.freeCard));$('stX').hidden=!cx;}$('st').parentNode.classList.toggle('warn',!!nt);
+  {const bd=$('bdice');if(bd){const tot=G.dice?G.dice[0]+G.dice[1]:0;bd.innerHTML=G.dice?`<span class="bdn${tot===7?' seven':''}">${tot}</span><small>${P[G.cur]?P[G.cur].name:''}の出目</small>`:'';bd.hidden=!G.dice}}
   const dk=G.dice?G.turnNo+':'+G.dice.join():'';if(dk!==diceKey){diceKey=dk;$('dice').innerHTML=G.dice?G.dice.map((d,i)=>dieHTML(d,i)).join('')+`<b class="${G.dice[0]+G.dice[1]===7?'seven':''}">${G.dice[0]+G.dice[1]}</b>`:'';$('dice').classList.remove('roll');void $('dice').offsetWidth;if(G.dice)$('dice').classList.add('roll')}
   $('log').innerHTML=logs.map(l=>`<li>${l}</li>`).join('');
   fx();
@@ -1012,17 +1152,17 @@ function render(){
 }
 
 /* ---- input ---- */
-function boot(){const d=loadSave();if(!d)return newGame();resumeGame(d);ask('前回のゲームの続きがあります',[{label:'続きから遊ぶ',value:1},{label:'新しいゲームを始める',value:0}]).then(v=>{if(!v)newGame()})}
+function boot(){const d=loadSave();if(!d)return newGame();resumeGame(d,true);ask('前回のゲームの続きがあります',[{label:'続きから遊ぶ',value:1},{label:'新しいゲームを始める',value:0}]).then(v=>{if(!v)newGame();else mainLoop(true).catch(e=>{})})}
 function after(){updateLR();checkWin();render();save()}
 function save(){
-  if(!G||G.phase!=='main'||P[0].cpu||G.cur!==0||pend||G.mode==='robber'||G.mode==='free')return;
+  if(!G||G.phase!=='main'||P[0].cpu||pend||G.mode==='robber'||G.mode==='free')return;
   try{localStorage.setItem('hx-save',JSON.stringify({v:1,hexes,verts,edges,ports,P,G:{...G,flash:null,note:null},logs:logs.slice(0,40),SEED}))}catch(e){}
 }
 function clearSave(){try{localStorage.removeItem('hx-save')}catch(e){}}
-function loadSave(){try{const d=JSON.parse(localStorage.getItem('hx-save')||'null');return d&&d.v===1&&d.G&&d.G.phase==='main'&&d.G.cur===0?d:null}catch(e){return null}}
-function resumeGame(d){
+function loadSave(){try{const d=JSON.parse(localStorage.getItem('hx-save')||'null');return d&&d.v===1&&d.G&&d.G.phase==='main'?d:null}catch(e){return null}}
+function resumeGame(d,hold){
   GEN++;pend=null;humanDone=null;({hexes,verts,edges,ports,P,SEED}=d);P.forEach(p=>{if(!p.lv)p.lv=CFG.lv});G=d.G;G.played=G.played||[];logs=d.logs||[];G.mode=null;diceKey='';
-  drawStatic();log('前回の続きから再開しました');render();mainLoop(true).catch(e=>{});
+  drawStatic();log('前回の続きから再開しました');render();if(!hold)mainLoop(true).catch(e=>{});
 }
 let flying=0;
 function fly(h,pi,r,delay){
@@ -1105,7 +1245,8 @@ const toggle=m=>()=>{if(!myTurn())return;if(G.mode===m){G.mode=null;return rende
 $('bRoad').onclick=toggle('road');$('bSettle').onclick=toggle('settle');$('bCity').onclick=toggle('city');
 $('bRoll').onclick=async()=>{if(G.rolled||G.cur!==0||G.phase!=='main')return;try{await doRoll()}catch(e){}render();save()};
 $('bDev').onclick=()=>{if(!myTurn())return;const w=why('dev');if(w)return notice(w);buyDev(0);SFX.build();revealCard(P[0].dev[P[0].dev.length-1].t);checkWin();render();save()};
-$('reveal').checked=REVEAL;$('reveal').onchange=e=>{REVEAL=e.target.checked;try{localStorage.setItem('hx-reveal',REVEAL?'1':'0')}catch(x){}render()};
+const setReveal=v=>{REVEAL=v;$('revealChk').checked=v;try{localStorage.setItem('hx-reveal',v?'1':'0')}catch(x){}render()};
+$('revealChk').checked=REVEAL;$('revealChk').onchange=e=>setReveal(e.target.checked);
 const drawOpp=()=>{$('oppSlots').innerHTML=CFG.opp.map((lv,k)=>`<button class="slot" data-k="${k}"><i class="sw" style="background:${PC[k+1][1]}"></i>${faceSVG(lv,'face')}<span><b>${CHAR[lv-1].name}</b><small>Lv${lv}・${CHAR[lv-1].kind}</small></span></button>`).join('');
   const diff=P&&G&&G.phase!=='over'&&CFG.opp.some((lv,k)=>P[k+1].lv!==lv);$('oppNote').textContent=diff?'次の「新しいゲーム」から反映されます':'';};
 $('oppSlots').onclick=async e=>{const b=e.target.closest('.slot');if(!b)return;const k=+b.dataset.k;
@@ -1128,8 +1269,8 @@ function showPlayer(i){
   <p class="lab">資源の産出力（サイコロ36回あたりの期待枚数）</p><div class="prod">${R.map(r=>`<span class="ri">${icon(r)}<b>${prod[r]||0}</b></span>`).join('')}</div>
   <p class="lab">手札の中身</p>${hidden?`<p class="note">非公開です（設定の「CPUの手札を見せる」で表示できます）</p>`:`<div class="prod">${R.map(r=>`<span class="ri">${icon(r)}<b>${p.res[r]}</b></span>`).join('')}</div>${p.dev.length?`<p class="note">発展カード：${p.dev.map(d=>DN[d.t]).join('・')}</p>`:''}`}
   ${used.length?`<p class="lab">使った発展カード</p><p class="note">${used.map(e=>DN[e.t]).join('・')}</p>`:''}
-  <button class="close" data-x>閉じる</button>`;
-  const m=$('modal');m.innerHTML=`<div class="box">${body}</div>`;m.hidden=false;m.onclick=e=>{if(e.target.closest('[data-x]')||e.target===m){m.hidden=true;m.onclick=null}};
+  ${me?'':`<button class="close" data-rv>${REVEAL?'CPUの手札を隠す':'CPUの手札を見せる（練習用）'}</button>`}<button class="close" data-x>閉じる</button>`;
+  const m=$('modal');m.innerHTML=`<div class="box">${body}</div>`;m.hidden=false;m.onclick=e=>{if(e.target.closest('[data-rv]')){setReveal(!REVEAL);showPlayer(i);return}if(e.target.closest('[data-x]')||e.target===m){m.hidden=true;m.onclick=null}};
 }
 $('pl').onclick=e=>{const c=e.target.closest('.pc');if(!c||!$('modal').hidden)return;showPlayer([...$('pl').children].indexOf(c))};
 $('bCards').onclick=()=>sheet(true,'secBonus');$('bMenu').onclick=()=>sheet(true,'secLog');$('sheetClose').onclick=()=>sheet(false);$('scrim').onclick=()=>sheet(false);
