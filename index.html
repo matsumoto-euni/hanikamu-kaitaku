@@ -570,6 +570,7 @@ const okHex=h=>Number.isInteger(h)&&h>=0&&h<hexes.length&&h!==G.robber;
 let REVEAL=false;try{REVEAL=localStorage.getItem('hx-reveal')==='1'}catch(e){}
 const CFG={speed:'normal',diff:'normal',sound:true,bgm:'mid',hint:true,view:'3d',amb:false};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('hx-cfg')||'{}'))}catch(e){}
+if(CFG.cv!==2){CFG.speed='normal';CFG.cv=2;try{localStorage.setItem('hx-cfg',JSON.stringify(CFG))}catch(e){}}
 if(!(CFG.lv>=1&&CFG.lv<=10))CFG.lv={easy:3,normal:5,hard:8}[CFG.diff]||5;CFG.lv=Math.round(CFG.lv);
 const LVN=['','とても弱い','弱い','やさしい','ややひかえめ','ふつう','ややつよい','つよい','かなりつよい','達人','最強'];
 /* ---- CPU characters (Lv1..10) ---- */
