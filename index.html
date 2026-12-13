@@ -145,7 +145,15 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 #pop.show{animation:popin 1.7s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes popin{0%{opacity:0;transform:translate(-50%,20px) scale(.5)}15%{opacity:1;transform:translate(-50%,0) scale(1.12)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,-6px)}100%{opacity:0;transform:translate(-50%,-26px)}}
 .pc{position:relative}
-.pc.vup{animation:vglow 1.8s ease both}.pc.vdn{animation:vdim 1.8s ease both}
+.pc.vup{animation:vglow 1.8s ease both}
+#ptoast{position:fixed;left:50%;top:calc(max(6px,env(safe-area-inset-top)) + 92px);transform:translate(-50%,-14px);opacity:0;z-index:7;pointer-events:none;display:flex;align-items:center;gap:6px;background:#1c1612ee;color:#fff;border:2px solid var(--pc,#ffd166);border-radius:14px;padding:6px 14px 6px 8px;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 8px 22px #000a;transition:opacity .25s,transform .25s;max-width:94vw}
+#ptoast.show{opacity:1;transform:translate(-50%,0)}#ptoast.big{font-size:18px;padding:8px 16px 8px 10px;background:linear-gradient(180deg,#3a2a12,#1c1612);border-width:3px}
+#ptoast .face{width:28px;height:28px;flex:none}#ptoast .sw{flex:none}#ptoast .pt{color:#ffd166;font-size:1.15em}#ptoast .pt.dn{color:#ff8a7a}#ptoast small{opacity:.8;font-size:.8em}#ptoast .tot{background:var(--pc,#ffd166);color:#fff;text-shadow:0 1px 2px #000a;border-radius:8px;padding:0 7px}
+#winov{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(circle at 50% 45%,#000a,#000d);color:#fff;text-align:center;animation:wovin .35s ease both}
+#winov[hidden]{display:none}#winov .c{font-size:64px;animation:wpop .7s both cubic-bezier(.3,1.6,.5,1)}#winov .pface{width:140px;height:140px;animation:wpop .7s .15s both cubic-bezier(.3,1.6,.5,1)}
+#winov .dot{width:96px;height:96px;border-radius:50%;border:5px solid #fff;animation:wpop .7s .15s both cubic-bezier(.3,1.6,.5,1)}
+#winov .n{font-size:clamp(34px,10vw,54px);font-weight:900;text-shadow:0 4px 16px #000;animation:wpop .6s .3s both}#winov .t{font-size:clamp(22px,6vw,30px);font-weight:900;color:#ffd166;animation:wpop .6s .45s both}#winov .s{margin-top:10px;opacity:.75;font-size:13px}
+@keyframes wovin{from{opacity:0}to{opacity:1}}.pc.vdn{animation:vdim 1.8s ease both}
 @keyframes vglow{0%,100%{box-shadow:none}15%{box-shadow:0 0 0 3px #ffd166,0 0 24px #ffd166}}
 @keyframes vdim{0%,100%{filter:none}15%,50%{filter:grayscale(.8) brightness(.8)}}
 .pc.vup .pv{animation:vnum .8s cubic-bezier(.3,1.8,.5,1)}
@@ -526,6 +534,8 @@ details ul{padding-left:18px;margin:6px 0 0}
 </style>
 <div id="title" hidden><div class="tt"><svg class="tlogo" viewBox="-172 -160 344 320" aria-hidden="true"><polygon points="55.4,-32.0 55.4,32.0 0.0,64.0 -55.4,32.0 -55.4,-32.0 -0.0,-64.0" fill="#e0b84a" stroke="#f3e7c9" stroke-width="5"/><polygon points="166.4,-32.0 166.4,32.0 111.0,64.0 55.6,32.0 55.6,-32.0 111.0,-64.0" fill="#2f7d3a" stroke="#f3e7c9" stroke-width="5"/><polygon points="-55.6,-32.0 -55.6,32.0 -111.0,64.0 -166.4,32.0 -166.4,-32.0 -111.0,-64.0" fill="#c2573a" stroke="#f3e7c9" stroke-width="5"/><polygon points="110.9,-128.0 110.9,-64.0 55.5,-32.0 0.1,-64.0 0.1,-128.0 55.5,-160.0" fill="#8fc25a" stroke="#f3e7c9" stroke-width="5"/><polygon points="-0.1,-128.0 -0.1,-64.0 -55.5,-32.0 -110.9,-64.0 -110.9,-128.0 -55.5,-160.0" fill="#8a8f99" stroke="#f3e7c9" stroke-width="5"/><polygon points="110.9,64.0 110.9,128.0 55.5,160.0 0.1,128.0 0.1,64.0 55.5,32.0" fill="#2f7d3a" stroke="#f3e7c9" stroke-width="5"/><polygon points="-0.1,64.0 -0.1,128.0 -55.5,160.0 -110.9,128.0 -110.9,64.0 -55.5,32.0" fill="#e0b84a" stroke="#f3e7c9" stroke-width="5"/><circle cx="0" cy="4" r="26" fill="#f3e7c9" stroke="#2b2118" stroke-width="3"/><text x="0" y="16" text-anchor="middle" font-size="32" font-weight="900" fill="#c0392b" font-family="sans-serif">8</text></svg><h1>ハニカム開拓</h1><p class="tsub">島を開拓して10点を目指そう</p><div id="tv"></div></div></div>
 <div id="netbar" hidden></div>
+<div id="ptoast" aria-live="polite"></div>
+<div id="winov" hidden></div>
 <div id="modal" hidden></div>
 <script>
 {
@@ -751,7 +761,7 @@ function updateLR(){
 }
 function checkWin(){
   if(G.phase!=='main'||vp(G.cur,false)<10)return;
-  G.phase='over';G.winner=G.cur;log(`${nm(G.cur)}が10点に到達！`);render();showWin();
+  G.phase='over';G.winner=G.cur;log(`${nm(G.cur)}が10点に到達！`);render();winMoment();
 }
 
 function produce(n,pi){
@@ -1179,7 +1189,7 @@ function replyUI(o){
   m.onclick=e=>{const y=e.target.closest('[data-y]'),n=e.target.closest('[data-n]');if((y&&!y.disabled)||n)fin(!!y)};
 }
 function newGame(o){
-  if(!o)clearSave();GEN++;GAMEOFF=false;Q=[];WT=[];INF=0;TW=-1;WAIT=null;
+  if(!o)clearSave();GEN++;GAMEOFF=false;try{$('winov').hidden=true}catch(e){}Q=[];WT=[];INF=0;TW=-1;WAIT=null;
   if(o){ME=o.me;RNG=rng(o.seed>>>0||1)}else{ME=0;NET=null;RNG=Math.random}
   setTimeout(()=>{try{drawOpp()}catch(e){}},0);pend=null;humanDone=null;buildBoard();SEED=1+rand(1e6);if(window.__allcpu)drawStatic();else{$('sb').innerHTML='';$('board').classList.toggle('d3',CFG.view==='3d')}
   if(o){const cl=o.seats.map(x=>x.cpu?x.lv:0),dv=dupVar(cl);P=o.seats.map((x,i)=>({lv:x.cpu?x.lv:0,var:x.cpu?dv[i]:0,name:x.cpu?CHAR[x.lv-1].name+dupSuf(cl)[i]:x.name,color:PC[i][1],cpu:!!x.cpu,res:{wood:0,brick:0,sheep:0,wheat:0,ore:0},dev:[],knights:0,roads:15,settles:5,cities:4}))}
@@ -1238,6 +1248,10 @@ function drawTrade(){
     }
   };
 }
+function winMoment(){const w=G.winner,o=$('winov');if(CATCH()||!o){showWin();return}
+  o.innerHTML=`<div class="c">👑</div>${P[w].cpu?pFace(w,'pface'):`<div class="dot" style="background:${P[w].color}"></div>`}<div class="n">${w===ME?'あなた':esc(P[w].name)}</div><div class="t">${w===ME?'の勝ち！ 10点達成！':'の勝利！ 10点達成'}</div><div class="s">タップで結果へ</div>`;
+  o.hidden=false;G.winFx=1;if(!NET)clearSave();SFX.win();confetti(w===ME);say(w,'win');
+  let done=false;const g0=GEN;const fin=()=>{if(done)return;done=true;o.hidden=true;if(g0===GEN&&G&&G.phase==='over'&&G.winner!=null)showWin(true)};o.onclick=fin;setTimeout(fin,2800)}
 function showWin(again){
   if(!again){if(!NET)clearSave();SFX.win();confetti(G.winner===ME)}
   const m=$('modal'),w=G.winner;
@@ -1496,16 +1510,25 @@ function revealCard(t){
   m.hidden=false;m.classList.remove('go');void m.offsetWidth;m.classList.add('go');
   clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},2300);m.onclick=()=>{m.hidden=true};
 }
-const vpd={};let fxPrev=null;
+const vpd={};let fxPrev=null,toastQ=[],toastOn=false;
+function ptoast(html,col,big){if(CATCH())return;if(toastQ.length>4)toastQ.shift();toastQ.push({html,col,big});if(!toastOn)nextToast()}
+function nextToast(){const el=$('ptoast'),t=toastQ.shift();if(!t||!el){toastOn=false;return}toastOn=true;el.innerHTML=t.html;el.style.setProperty('--pc',t.col);el.className='';void el.offsetWidth;el.className='show'+(t.big?' big':'');setTimeout(()=>{el.className=t.big?'big':'';setTimeout(nextToast,280)},t.big?2100:1600)}
+const pcount=i=>({s:5-P[i].settles,c:4-P[i].cities,dv:i===ME?P[i].dev.filter(d=>d.t==='vp').length:0});
 function flyEl(html,cls,a,b,dur,delay){try{if(CATCH()||matchMedia('(prefers-reduced-motion: reduce)').matches||!a||!b)return;const el=document.createElement('div');el.className='fxel '+cls;el.innerHTML=html;el.style.left=(a.left+a.width/2)+'px';el.style.top=(a.top+a.height/2)+'px';document.body.appendChild(el);
   const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
   el.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:`translate(calc(-50% + ${dx*.2}px),calc(-50% + ${dy*.2-50}px)) scale(1.25)`,opacity:1,offset:.3},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.7)`,opacity:.9}],{duration:dur||1100,delay:delay||0,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}).onfinish=()=>el.remove()}catch(e){}}
 const chipR=i=>{const c=document.querySelector(`#pl .pc[data-i="${i}"]`);return c&&c.getBoundingClientRect()};
 function fx(){
   if(!P||!G)return;const now=Date.now();
-  const cur={P,vp:P.map((_,i)=>vp(i,i!==ME)),lr:G.lr,la:G.la,phase:G.phase};
+  const cur={P,vp:P.map((_,i)=>vp(i,i!==ME)),lr:G.lr,la:G.la,phase:G.phase,pc:P.map((_,i)=>pcount(i))};
   if(fxPrev&&fxPrev.P===P&&G.phase!=='setup'){
     cur.vp.forEach((v,i)=>{const d=v-fxPrev.vp[i];if(!d)return;vpd[i]={d,at:now};
+      try{const a=fxPrev.pc&&fxPrev.pc[i],b=cur.pc[i],why=[];
+        if(a){if(b.c>a.c)why.push('都市');else if(b.s>a.s)why.push('開拓地');if(b.dv>a.dv)why.push('勝利点カード')}
+        if(cur.lr===i&&fxPrev.lr!==i)why.push('最長交易路');if(cur.la===i&&fxPrev.la!==i)why.push('最大騎士力');
+        if(fxPrev.lr===i&&cur.lr!==i)why.push('最長交易路を奪われた');if(fxPrev.la===i&&cur.la!==i)why.push('最大騎士力を奪われた');
+        const who=P[i].cpu?pFace(i,'face'):`<i class="sw" style="background:${P[i].color}"></i>`;
+        ptoast(`${who}<b>${i===ME?'あなた':esc(P[i].name)}</b><span class="pt ${d<0?'dn':''}">${d>0?'+':'−'}${Math.abs(d)}点</span>${why.length?`<small>${why.join('・')}</small>`:''}<span class="tot">${v}点</span>`,P[i].color,i===ME||v>=8)}catch(x){}
       if(i===ME)(d>0?SFX.fanfare:SFX.lose)();
       const recent=ids(verts).filter(x=>verts[x].owner===i&&PLC['v'+x]&&now-PLC['v'+x]<600)[0];
       if(d>0&&recent!=null)flyEl(`+${d}`,'vpf',pieceRect(recent),chipR(i),1000);
