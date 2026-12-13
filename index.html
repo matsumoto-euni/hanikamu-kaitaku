@@ -752,7 +752,7 @@ async function moveRobber(pi,h){
   G.robber=h;const H=hexes[h];log(`${nm(pi)}が盗賊を${RN[H.res]}${H.num?'（'+H.num+'）':''}へ移動`);
   const vs=victims(pi,h);if(!vs.length){render();return}
   let vi;
-  if(P[pi].cpu)vi=vs.sort((a,b)=>vp(b,true)-vp(a,true))[0];
+  if(P[pi].cpu)vi=vs.sort((a,b)=>(threat(b)+Math.min(cnt(P[b]),8)*.15)-(threat(a)+Math.min(cnt(P[a]),8)*.15))[0];
   else if(vs.length===1)vi=vs[0];
   else{render();vi=await hin(pi,'victim',()=>ask('誰から1枚奪いますか？',vs.map(i=>({label:`<i class="sw" style="background:${P[i].color}"></i>${P[i].name}（手札${cnt(P[i])}枚）`,value:i}))));if(!vs.includes(vi))vi=vs.sort((a,b)=>vp(b,true)-vp(a,true))[0]}
   steal(pi,vi);render();
@@ -828,12 +828,20 @@ function scoreV2(v,pi,w){
   return s;
 }
 function roadGain(pi,e){const E=edges[e];if(E.owner!==null)return 0;const b=roadLen(pi);E.owner=pi;const a=roadLen(pi);E.owner=null;return a-b}
+/* how dangerous an opponent looks, from public info only: shown points, cards in hand, unplayed dev cards, near the longest road */
+function threat(o){const q=P[o];return vp(o,true)+Math.min(cnt(q),12)*.12+q.dev.length*.35+(G.lr!==o&&lrNeed(o)===1?.6:0)}
+function leaderOf(pi){if(P[pi].noblock)return -1;let L=-1,b=-1;P.forEach((_,o)=>{if(o===pi)return;const t=threat(o);if(t>b){b=t;L=o}});return b>=threat(pi)+.5&&b>=4?L:-1}
+/* strong CPUs take spots the leader is about to use (Lv5 a little … Lv10 fully) */
+function denyFn(pi){const bw=P[pi].noblock?0:Math.max(0,(AI(pi).t-.4)/.6);if(!bw)return()=>0;const L=leaderOf(pi);if(L<0)return()=>0;
+  const now=new Set(vSettles(L,false)),soon=new Set();vRoads(L,false).forEach(e=>[edges[e].a,edges[e].b].forEach(x=>{if(verts[x].owner===null&&spotFree(x))soon.add(x)}));
+  const wL=resW(L),m=1+.25*Math.max(0,threat(L)-6);
+  return x=>now.has(x)?scoreV2(x,L,wL)*.55*bw*m:soon.has(x)?scoreV2(x,L,wL)*.3*bw*m:0}
 function lrNeed(pi){const L=P.map((_,i)=>roadLen(i)),mine=L[pi],other=Math.max(...L.filter((_,i)=>i!==pi));if(G.lr===pi)return 0;return Math.max(5,other+1)-mine}
 function bestRoad2(pi,forLR){
-  const es=vRoads(pi,false);if(!es.length)return null;const w=resW(pi);
+  const es=vRoads(pi,false);if(!es.length)return null;const w=resW(pi),dn=denyFn(pi);
   return bestOf(es,e=>{const E=edges[e];let s=0;
     for(const x of[E.a,E.b]){if(verts[x].owner!==null&&verts[x].owner!==pi)continue;
-      if(verts[x].owner===null&&spotFree(x))s=Math.max(s,scoreV2(x,pi,w));
+      if(verts[x].owner===null&&spotFree(x))s=Math.max(s,scoreV2(x,pi,w)+dn(x));
       for(const y of verts[x].adj){if(spotFree(y))s=Math.max(s,scoreV2(y,pi,w)*.7);for(const z of verts[y].adj)if(z!==x&&spotFree(z))s=Math.max(s,scoreV2(z,pi,w)*.45)}}
     if(forLR)s+=roadGain(pi,e)*12;
     return s+rnd()*AI(pi).noise*.3});
@@ -844,7 +852,7 @@ function plan(pi){
   const T=c=>{let t=0;for(const r in c){const d=Math.max(0,c[r]-p.res[r]);if(d)t=Math.max(t,d/(inc[r]*4+tradeRate*.6+.03))}return t};
   const o=[];
   const cs=vCities(pi);if(cs.length)o.push({t:'city',v:1.05+Math.max(...cs.map(v=>verts[v].hexes.reduce((s,h)=>s+pips(hexes[h].num)*(w[hexes[h].res]||0),0)))/30,T:T(COST.city)});
-  const sp=vSettles(pi,false);if(sp.length)o.push({t:'settle',v:1+Math.max(...sp.map(v=>scoreV2(v,pi,w)))/14,T:T(COST.settle)});
+  const sp=vSettles(pi,false);if(sp.length){const dn=denyFn(pi);o.push({t:'settle',v:1+Math.max(...sp.map(v=>scoreV2(v,pi,w)+dn(v)))/14,T:T(COST.settle)})}
   if(vRoads(pi,false).length){let v=0;
     if(!sp.length&&p.settles)v=.55+.25*Math.min(1,(p.settles+p.cities)/5);
     const need=lrNeed(pi);if(need>0&&need<=3&&roadLen(pi)>=3)v=Math.max(v,(2/need)*.55);
@@ -858,6 +866,7 @@ function plan(pi){
 function cpuAcceptFrom(ci,from,gv,wv){
   const q=P[ci],a=AI(ci);if(R.some(r=>(wv[r]||0)>q.res[r]))return false;
   if(vp(from,P[from].cpu&&from!==ci)>=a.refuseAt)return false;
+  if(a.t>=.6&&leaderOf(ci)===from&&threat(from)>=a.refuseAt-1)return false;
   const v=cpuVal(ci),sum=o=>R.reduce((s,r)=>s+(o[r]||0)*v[r],0);return sum(gv)-sum(wv)>a.margin+.001;
 }
 function exchange(a,b,gv,wv){R.forEach(r=>{P[a].res[r]+=(wv[r]||0)-(gv[r]||0);P[b].res[r]+=(gv[r]||0)-(wv[r]||0)})}
@@ -887,7 +896,7 @@ function cpuDiscard2(pi,n){const p=P[pi],c=COST[cpuTarget(pi)],w=resW(pi);for(le
 function cpuRobberHex2(pi){
   let best=null,bs=-1e9;
   hexes.forEach((H,h)=>{if(h===G.robber||!H.num)return;let s=0,mine=false;
-    H.verts.forEach(v=>{const o=verts[v].owner;if(o===null)return;if(o===pi){mine=true;return}const pv=vp(o,true)+(G.lr===o||G.la===o?0:0);s+=(verts[v].city?2:1)*Math.pow(1+pv,1.6)*(cnt(P[o])>0?1.15:1)*(!P[o].cpu?AI(pi).rob:1)});
+    H.verts.forEach(v=>{const o=verts[v].owner;if(o===null)return;if(o===pi){mine=true;return}const pv=threat(o),hc=cnt(P[o]);s+=(verts[v].city?2:1)*Math.pow(1+pv,1.6)*(hc>0?1+Math.min(hc,10)*.04*(.5+AI(pi).t):.85)*(!P[o].cpu?AI(pi).rob:1)});
     s=s*pips(H.num)-(mine?400:0)+rnd()*.1;if(s>bs){bs=s;best=h}});
   return best??cpuRobberHexL(pi);
 }
@@ -910,7 +919,7 @@ async function cpuAct(pi){
   if(!SM(pi))return cpuActL(pi);
   const p=P[pi],a=AI(pi),w=resW(pi);
   if(has(p,COST.city)){const vs=vCities(pi);if(vs.length){const v=bestOf(vs,x=>verts[x].hexes.reduce((s,h)=>s+pips(hexes[h].num)*(w[hexes[h].res]||0),0));pay(p,COST.city);placeCity(pi,v);log(`${nm(pi)}が都市を建設`);if(rnd()<.6)say(pi,'city');return true}}
-  if(has(p,COST.settle)){const vs=vSettles(pi,false);if(vs.length){const v=bestOf(vs,x=>scoreV2(x,pi,w)+rnd()*a.noise);pay(p,COST.settle);placeSettle(pi,v);log(`${nm(pi)}が開拓地を建設`);updateLR();return true}}
+  if(has(p,COST.settle)){const vs=vSettles(pi,false);if(vs.length){const dn=denyFn(pi);const v=bestOf(vs,x=>scoreV2(x,pi,w)+dn(x)+rnd()*a.noise);pay(p,COST.settle);placeSettle(pi,v);log(`${nm(pi)}が開拓地を建設`);updateLR();return true}}
   const pl=plan(pi),t=pl.t;
   const road=forLR=>{const e=bestRoad2(pi,forLR);if(e==null)return false;pay(p,COST.road);placeRoad(pi,e);log(`${nm(pi)}が道を建設`);updateLR();return true};
   if(t==='road'&&has(p,COST.road)&&road(lrNeed(pi)>0&&lrNeed(pi)<=3&&vSettles(pi,false).length>0))return true;
@@ -932,7 +941,7 @@ async function cpuMaybeDev(pi){
   if(!SM(pi))return cpuMaybeDevL(pi);
   const p=P[pi],a=AI(pi),ok=t=>p.dev.findIndex(d=>d.t===t&&d.turn<G.turnNo);let i;
   const K=P.map(q=>q.knights),mk=Math.max(...K.filter((_,j)=>j!==pi));
-  if((i=ok('knight'))>=0){const gainLA=G.la!==pi&&p.knights+1>=Math.max(3,mk+1),blocked=hexes[G.robber].verts.some(v=>verts[v].owner===pi);if(gainLA||blocked||rnd()<.3+.4*a.t)return playDev(pi,i)}
+  if((i=ok('knight'))>=0){const gainLA=G.la!==pi&&p.knights+1>=Math.max(3,mk+1),blocked=hexes[G.robber].verts.some(v=>verts[v].owner===pi);const L=a.t>=.45?leaderOf(pi):-1,hit=L>=0&&threat(L)>=6.5&&!hexes[G.robber].verts.some(v=>verts[v].owner===L);if(gainLA||blocked||hit||rnd()<.3+.4*a.t)return playDev(pi,i)}
   if((i=ok('road'))>=0&&p.roads>=2&&vRoads(pi,false).length&&(!vSettles(pi,false).length||(lrNeed(pi)>0&&lrNeed(pi)<=2)))return playDev(pi,i);
   if((i=ok('plenty'))>=0){const c=COST[cpuTarget(pi)];if(def(p,c)<=2||rnd()<.5)return playDev(pi,i)}
   if((i=ok('mono'))>=0){const m=monoPick(pi);if(m.r&&m.e>=3)return playDev(pi,i)}
