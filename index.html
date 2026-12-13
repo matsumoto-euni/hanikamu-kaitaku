@@ -92,8 +92,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 .cfront svg{width:110px;height:92px}.cfront b{font-size:24px}.cfront small{font-size:13px}
 .cube3{--s:34px;width:var(--s);height:var(--s);perspective:260px;display:inline-block}
 .cb{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(20deg) rotateX(var(--rx)) rotateY(var(--ry))}
-.fc{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;padding:4px;background:linear-gradient(145deg,#fffdf8,#e2dccf);border-radius:7px;border:1px solid #bdb5a4;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.fc i{width:22%;height:22%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#555,#111)}
+.fc{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;padding:12%;background:linear-gradient(145deg,#fffdf8,#e2dccf);border-radius:7px;border:1px solid #bdb5a4;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fc i{width:74%;height:74%;box-shadow:inset 0 -1px 1px #fff3;border-radius:50%;background:radial-gradient(circle at 35% 35%,#555,#111)}
 .cube3:first-child .fc i{background:radial-gradient(circle at 35% 35%,#ff6b6b,#a4161a)}
 .f1{transform:translateZ(calc(var(--s)/2))}.f2{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.f3{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.f4{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}.f5{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}.f6{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
 #dice.roll .cb{animation:tumble 1s cubic-bezier(.15,.7,.3,1) var(--d) both}
@@ -220,7 +220,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 .ordi{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-left:8px solid var(--pc);border-radius:14px;padding:6px 12px;color:var(--ink);animation:ordin .5s both cubic-bezier(.3,1.4,.5,1)}
 .ordi .onb{font-size:30px;font-weight:900;width:30px;text-align:center;color:#b35a1f;flex:none}
 .ordi .pface{width:46px;height:46px;flex:none}.ordi .sw.big{width:30px;height:30px;margin:8px;flex:none}
-.ordi>span{flex:1;min-width:0}.ordi span b{font-size:18px;display:block;white-space:nowrap}.ordi small{display:block;font-size:12px;opacity:.7;font-weight:700}
+.ordi>span{flex:1;min-width:0}.ordi .orl{flex:none;font-weight:800;font-size:14px;white-space:nowrap}.ordi .orl b{display:inline;font-size:22px;color:#c0392b}.ordi .orl s{opacity:.55}.ordi span b{font-size:18px;display:block;white-space:nowrap}.ordi small{display:block;font-size:12px;opacity:.7;font-weight:700}
 @keyframes ordin{from{opacity:0;transform:translateX(-30px) scale(.9)}to{opacity:1;transform:none}}
 .onum{display:inline-block;min-width:2.6em;font-size:13px;color:#b35a1f}
 .lvb{position:absolute;top:-13px;right:6px;font-size:11px;font-weight:800;background:#ffd166;color:#3a2600;border-radius:6px;padding:0 5px;line-height:16px;box-shadow:0 2px 4px #0005;z-index:1}
@@ -1015,18 +1015,19 @@ function startScreen(){
   return ask(`<span class="stt">ハニカム開拓</span>`,[{label:`<div class="stw"><p class="note">島を開拓して10点を目指そう</p><div class="sopp">${[1,2,3].map(i=>`<div>${pFace(i,'pface')}<b>${P[i].name}</b><small>Lv${P[i].lv}</small></div>`).join('')}</div><span class="stb">ゲームスタート</span></div>`,value:1}]);
 }
 async function decideOrder(){
-  const human=!P[ME].cpu,rolls=P.map(()=>null);let cand=[0,1,2,3],round=0,lines=[];
+  const human=!P[ME].cpu,rolls=P.map(()=>null),hist=P.map(()=>[]);let cand=[0,1,2,3],round=0,lines=[];
   const r2=()=>{const a=1+rand(6),b=1+rand(6);return{a,b,n:a+b}};
   const row=i=>{const r=rolls[i];return`<div class="orow"><span class="onm">${P[i].cpu?pFace(i,'face'):`<i class="sw" style="background:${P[i].color}"></i>`}${P[i].name}</span><span class="odice">${r?`${r.a}＋${r.b}＝<b>${r.n}</b>`:'…'}</span></div>`};
   if(human&&!NET)await ask('順番決め：サイコロを振ろう',[{label:'<span style="margin:auto">サイコロを振る</span>',value:1}]);
-  while(cand.length>1){round++;cand.forEach(i=>rolls[i]=r2());SFX.dice();
+  while(cand.length>1){round++;cand.forEach(i=>{rolls[i]=r2();hist[i].push(rolls[i])});SFX.dice();
     const mx=Math.max(...cand.map(i=>rolls[i].n));const top=cand.filter(i=>rolls[i].n===mx);
     lines.push(cand.map(i=>`${P[i].name}${rolls[i].n}`).join('・'));
-    const tie=top.length>1,ttl=tie?`同点！ ${top.map(i=>P[i].name).join('と')}で振り直し`:`${P[top[0]].name}が先攻！`,rowsH=`<div class="olist">${[0,1,2,3].map(row).join('')}</div>`;
-    if(human){if(tie&&!NET)await ask(ttl,[{label:rowsH+`<small class="note" style="text-align:center">タップして振り直す</small>`,value:1}],false);
-      else{const m=$('modal');m.innerHTML=`<div class="box"><h3>${ttl}</h3>${rowsH}</div>`;m.hidden=false;m.onclick=null;await sleep(tie?2300:1700)}}
+    const tie=top.length>1;
+    if(human&&tie){const ttl=`同点！ ${top.map(i=>P[i].name).join('と')}で振り直し`,rowsH=`<div class="olist">${[0,1,2,3].map(row).join('')}</div>`;
+      if(!NET)await ask(ttl,[{label:rowsH+`<small class="note" style="text-align:center">タップして振り直す</small>`,value:1}],false);
+      else{const m=$('modal');m.innerHTML=`<div class="box"><h3>${ttl}</h3>${rowsH}</div>`;m.hidden=false;m.onclick=null;await sleep(2300)}}
     cand=top;}
-  if(human){const f=cand[0],oh=`<div class="ordl">${[0,1,2,3].map(k=>{const i=(f+k)%4;return`<div class="ordi" style="--pc:${P[i].color};animation-delay:${k*.18}s"><b class="onb">${k+1}</b>${P[i].cpu?pFace(i,'pface'):`<i class="sw big" style="background:${P[i].color}"></i>`}<span><b>${esc(P[i].name)}${NET&&i===ME?'（あなた）':''}</b><small>${k===0?'先攻・':''}${P[i].cpu?`Lv${P[i].lv}・${CHAR[P[i].lv-1].kind}`:'プレイヤー'}</small></span></div>`}).join('')}</div>`;
+  if(human){const f=cand[0],oh=`<div class="ordl">${[0,1,2,3].map(k=>{const i=(f+k)%4;return`<div class="ordi" style="--pc:${P[i].color};animation-delay:${k*.18}s"><b class="onb">${k+1}</b>${P[i].cpu?pFace(i,'pface'):`<i class="sw big" style="background:${P[i].color}"></i>`}<span><b>${esc(P[i].name)}${NET&&i===ME?'（あなた）':''}</b><small>${P[i].cpu?`Lv${P[i].lv}・${CHAR[P[i].lv-1].kind}`:'プレイヤー'}</small></span><span class="orl">${hist[i].length>1?`<s>${hist[i].slice(0,-1).map(r=>r.n).join('→')}</s>→`:''}${(r=>`${r.a}＋${r.b}＝<b>${r.n}</b>`)(hist[i][hist[i].length-1])}</span></div>`}).join('')}<p class="note" style="margin:2px 0 0;text-align:center">いちばん大きい目の人から時計回り</p></div>`;
     if(NET){const m=$('modal');m.innerHTML=`<div class="box"><h3>順番が決まりました</h3>${oh}</div>`;m.hidden=false;m.onclick=null;await sleep(3400);m.hidden=true}
     else{$('modal').hidden=true;await ask('順番が決まりました',[{label:`<div style="display:grid;gap:8px;width:100%">${oh}<small class="note" style="text-align:center;display:block">タップして配置をはじめる</small></div>`,value:1}],false)}}
   log(`順番決め（${lines.join(' ／ ')}）→ ${nm(cand[0])}から時計回り`);
