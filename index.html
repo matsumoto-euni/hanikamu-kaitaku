@@ -74,6 +74,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 .stage{width:100%;display:flex;justify-content:center}
 .board.d3 .stage{perspective:1100px;perspective-origin:50% 0%}
 .board.d3 #bd{transform:rotateX(var(--tilt,26deg));transform-origin:50% 100%;margin-top:-2%}
+/* phones: a flat 2D squash instead of a real 3D rotation, so the far side stays sharp (iOS blurs 3D-transformed layers) */
+@media(max-width:879px){.board.d3 .stage{perspective:none}.board.d3 #bd{transform:scaleY(var(--sy,.9));will-change:auto;backface-visibility:visible;margin-top:0}}
 .deal{animation:deal .55s cubic-bezier(.3,1.4,.5,1) both;transform-box:fill-box;transform-origin:center}
 @keyframes deal{from{transform:translateY(-70px) scale(.5) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 .drop{animation:drop .7s cubic-bezier(.3,1.6,.5,1) both}
@@ -1894,10 +1896,10 @@ document.addEventListener('visibilitychange',()=>{const N=NET;if(document.hidden
 /* size the board from the real visible height (in-app browsers report 100dvh larger than what is visible) */
 function fitBoard(){try{const bd=$('bd'),de=document.documentElement,vh=Math.round(window.visualViewport?visualViewport.height:innerHeight);de.style.setProperty('--vh',vh+'px');
   const VB0='-258 -248 516 496';if(!matchMedia('(max-width:879px)').matches||matchMedia('(orientation:landscape) and (max-height:560px)').matches){bd.style.width='';bd.style.removeProperty('--tilt');if(bd.getAttribute('viewBox')!==VB0)bd.setAttribute('viewBox',VB0);return}
-  if(bd.getAttribute('viewBox')!=='-252 -240 504 480')bd.setAttribute('viewBox','-252 -240 504 480');
+  if(bd.getAttribute('viewBox')!=='-260 -242 520 484')bd.setAttribute('viewBox','-260 -242 520 484');
   const dock=$('dock').offsetHeight,lim=vh-dock-8,maxW=Math.min($('board').clientWidth||innerWidth,innerWidth-8),stb=document.querySelector('.stbar');
   const fits=w=>{bd.style.width=w+'px';return stb.getBoundingClientRect().bottom<=lim};
-  if($('board').classList.contains('d3')){for(const t of[12,16,20,24]){bd.style.setProperty('--tilt',t+'deg');if(fits(maxW))return}bd.style.setProperty('--tilt','26deg')}
+  if($('board').classList.contains('d3')){const set=t=>{bd.style.setProperty('--tilt',t+'deg');bd.style.setProperty('--sy',Math.cos(t*Math.PI/180).toFixed(3))};for(const t of[12,16,20,24]){set(t);if(fits(maxW))return}set(26)}
   if(fits(maxW))return;let lo=200,hi=maxW;for(let n=0;n<8&&hi-lo>2;n++){const m=Math.round((lo+hi)/2);if(fits(m))lo=m;else hi=m}bd.style.width=lo+'px'}catch(e){}}
 {const ro=new ResizeObserver(()=>{document.documentElement.style.setProperty('--dockH',$('dock').offsetHeight+'px');fitBoard()});ro.observe($('dock'));ro.observe($('pl'));ro.observe(document.querySelector('.stbar'));
   addEventListener('resize',fitBoard);if(window.visualViewport)visualViewport.addEventListener('resize',fitBoard);setTimeout(fitBoard,0)}
