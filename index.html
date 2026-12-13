@@ -220,7 +220,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 .sgrid{display:grid;grid-template-columns:1fr;gap:0}
 .sr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.sr b{text-align:end}
 .prod{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.prod .ri{flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 2px;align-items:center}.prod .ri svg{width:30px;height:25px;border:0;background:none}.prod b{font-size:16px}
-#bHome{position:absolute;top:8px;left:8px;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:46px;height:46px;min-height:0;padding:0;border-radius:12px;background:#fffbefe6;color:#3a2a18;border:2px solid #8a6a40;box-shadow:0 3px 8px #0006;font-size:9.5px;font-weight:800;line-height:1}
+#bHome{position:absolute;top:4px;right:6px;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:42px;height:42px;min-height:0;padding:0;border-radius:12px;background:#fffbefe6;color:#3a2a18;border:2px solid #8a6a40;box-shadow:0 3px 8px #0006;font-size:9.5px;font-weight:800;line-height:1}
 #bHome svg{width:22px;height:22px}#bHome:active{transform:translateY(1px)}
 header #new{display:none}
 #stX{margin-left:auto;flex:none;background:#fff;color:var(--ink);font-weight:800;padding:0 14px;min-height:40px;border:2px solid #ffd166}
@@ -386,7 +386,7 @@ details ul{padding-left:18px;margin:6px 0 0}
   .pc .hand{gap:1px 5px;font-size:12px}
   #bd{width:min(100%,calc((100dvh - var(--dockH,190px) - 212px) * 1.04));min-width:240px;height:auto;margin:0 auto}
   .board.d3 #bd{width:min(100%,calc((100dvh - var(--dockH,190px) - 258px) * 1.2))}
-  .play{min-height:calc(100dvh - var(--dockH,190px) - 82px);display:flex!important;flex-direction:column;gap:8px}
+  .play{min-height:calc(var(--vh,100dvh) - var(--dockH,190px) - 82px);display:flex!important;flex-direction:column;gap:8px}
   .board{flex:1;display:flex;align-items:center;justify-content:center}
   .board{display:flex;justify-content:center;background:none;box-shadow:none;border-radius:0;overflow:visible}
   #bd{border-radius:20px;box-shadow:0 12px 30px #0007}
@@ -1801,7 +1801,15 @@ document.addEventListener('visibilitychange',()=>{const N=NET;if(document.hidden
   try{if(N.peer.disconnected&&!N.peer.destroyed)N.peer.reconnect()}catch(e){}
   if(!N.host&&!(N.conn&&N.conn.open)){clearTimeout(N.retryT);N.retryT=0;if(N.peer.open)gConnect(N);else gRetry(N)}});
 
-{const ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--dockH',$('dock').offsetHeight+'px'));ro.observe($('dock'))}
+/* size the board from the real visible height (in-app browsers report 100dvh larger than what is visible) */
+function fitBoard(){try{const bd=$('bd'),de=document.documentElement,vh=Math.round(window.visualViewport?visualViewport.height:innerHeight);de.style.setProperty('--vh',vh+'px');
+  if(!matchMedia('(max-width:879px)').matches||matchMedia('(orientation:landscape) and (max-height:560px)').matches){bd.style.width='';return}
+  const dock=$('dock').offsetHeight,top=$('pl').getBoundingClientRect().bottom+(window.scrollY||0),st=document.querySelector('.stbar').offsetHeight;
+  const avail=vh-dock-top-st-30,k=$('board').classList.contains('d3')?1.2:1.04,maxW=$('board').clientWidth||innerWidth;
+  let w=Math.round(Math.max(200,Math.min(maxW,avail*k)));bd.style.width=w+'px';
+  for(let i=0;i<4;i++){const over=document.querySelector('.stbar').getBoundingClientRect().bottom-(vh-dock)+8;if(over<=1||w<=200)break;w=Math.max(200,Math.round(w-over*(k+.15)));bd.style.width=w+'px'}}catch(e){}}
+{const ro=new ResizeObserver(()=>{document.documentElement.style.setProperty('--dockH',$('dock').offsetHeight+'px');fitBoard()});ro.observe($('dock'));ro.observe($('pl'));ro.observe(document.querySelector('.stbar'));
+  addEventListener('resize',fitBoard);if(window.visualViewport)visualViewport.addEventListener('resize',fitBoard);setTimeout(fitBoard,0)}
 boot();
 /* block pinch / double-tap zoom (iOS Safari ignores user-scalable=no) */
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
