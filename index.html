@@ -1230,8 +1230,8 @@ function showWin(again){
   if(!again){if(!NET)clearSave();SFX.win();confetti(G.winner===ME)}
   const m=$('modal'),w=G.winner;
   const top=P[w].cpu?w:[0,1,2,3].filter(i=>P[i].cpu).sort((a,b)=>P[b].lv-P[a].lv)[0],lk=P[w].cpu?'win':'lose';
-  m.innerHTML=`<div class="box"><h3>${w===ME?'あなたの勝ち！':P[w].name+'の勝ち'}</h3>${top!=null?`<div class="wq">${pFace(top,'wface')}<p><b>${P[top].name}</b>「${CHAR[P[top].lv-1].lines[lk]}」</p></div>`:''}<div class="final">${P.map((p,i)=>`<div><i class="sw" style="background:${p.color}"></i>${p.name}<b>${vp(i,false)}点</b></div>`).join('')}</div>${!NET?`<button class="go" data-act="new">同じ相手でもう一度</button><button class="close" data-act="new2">相手を変えて遊ぶ</button>`:NET.host?`<button class="go" data-act="again">もう一度（同じメンバー）</button>`:`<p class="note" style="text-align:center">ホストが次の対戦を始めるのを待っています</p>`}<button class="close" data-act="menu">メニューへ</button><button class="close" data-act="x">盤面を見る</button></div>`;
-  m.hidden=false;m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.hidden=true;m.onclick=null;const a=b.dataset.act;if(a==='new')newGame();else if(a==='again'&&NET&&NET.host)hostStart();else if(a==='new2'){GEN++;showTitle('cpu')}else if(a==='menu'){if(NET)leaveNet();GEN++;showTitle('menu')}};
+  m.innerHTML=`<div class="box"><h3>${w===ME?'あなたの勝ち！':P[w].name+'の勝ち'}</h3>${top!=null?`<div class="wq">${pFace(top,'wface')}<p><b>${P[top].name}</b>「${CHAR[P[top].lv-1].lines[lk]}」</p></div>`:''}<div class="final">${P.map((p,i)=>`<div><i class="sw" style="background:${p.color}"></i>${p.name}<b>${vp(i,false)}点</b></div>`).join('')}</div>${!NET?`<button class="go" data-act="new">同じ相手でもう一度</button><button class="close" data-act="new2">相手を変えて遊ぶ</button>`:NET.host?`${NET.req&&NET.req.length?`<p class="note" style="text-align:center;font-weight:800">${NET.req.map(esc).join('・')}「もう一度遊ぼう！」</p>`:''}<button class="go" data-act="again">このメンバーでもう一度</button><button class="close" data-act="relobby">部屋に戻る（CPUや参加者を変える）</button>`:`<button class="go" data-act="ask" ${NET.asked?'disabled':''}>${NET.asked?'ホストに伝えました':'「もう一度遊ぼう」とホストに伝える'}</button><p class="note" style="text-align:center">ホストが始めると、同じ部屋で次の対戦が始まります</p>`}<button class="close" data-act="menu">メニューへ</button><button class="close" data-act="x">盤面を見る</button></div>`;
+  m.hidden=false;m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.hidden=true;m.onclick=null;const a=b.dataset.act;if(a==='new')newGame();else if(a==='again'&&NET&&NET.host)hostStart();else if(a==='relobby'&&NET&&NET.host)hostRelobby();else if(a==='ask'&&NET&&!NET.host){NET.asked=true;try{NET.conn.send({t:'again'})}catch(x){}notice('ホストに伝えました');showWin(true)}else if(a==='new2'){GEN++;showTitle('cpu')}else if(a==='menu'){if(NET)leaveNet();GEN++;showTitle('menu')}};
 }
 
 /* ---- drawing ---- */
@@ -1421,7 +1421,7 @@ function render(){
   else if(G.mode==='city')s='都市にする開拓地をタップ';
   else if(!r)s='サイコロを振ろう';
   else s='建設や交易が済んだら「ターン終了」';
-  const nt=G.note&&Date.now()-G.note.at<4000&&G.cur===ME&&G.phase==='main';if(nt)s=G.note.m;
+  const nt=G.note&&Date.now()-G.note.at<4000&&(G.cur===ME&&G.phase==='main'||G.phase==='over');if(nt)s=G.note.m;
   $('st').textContent=s;$('bRes').hidden=G.phase!=='over';
   {const tp=$('turnp'),on=G.phase!=='over'&&P[G.cur];tp.hidden=!on;if(on){const c=P[G.cur],h=`${c.cpu?pFace(G.cur,'face'):''}${G.cur===ME?'あなた':esc(c.name)}の番`;tp.style.setProperty('--pc',c.color);tp.classList.toggle('lt',c.color==='#f4f4f4');if(tp.innerHTML!==h)tp.innerHTML=h}}
   $('pl').classList.toggle('turn',G.phase!=='over');
@@ -1733,6 +1733,7 @@ function hostConn(N,c){
       if(N.started){const from=m.gid===N.gid&&m.have<=N.evs.length?m.have|0:0;try{c.send({t:'sync',seed:N.seed,seats:N.gseats,you:seat,gid:N.gid,from,evs:N.evs.slice(from)})}catch(x){}}
       N.bc({t:'off',off:N.off});netUI();if(G&&P)render();return}
     if(m.t==='ev'&&c._seat!=null&&m.e&&m.e.s===c._seat){N.send({s:m.e.s,k:String(m.e.k),v:m.e.v,id:String(m.e.id||'')});return}
+    if(m.t==='again'&&c._seat!=null){const nmx=(N.seats[c._seat]||{}).name||'ゲスト';N.req=N.req||[];if(!N.req.includes(nmx))N.req.push(nmx);SFX.turn();if(G&&G.phase==='over'){const md=$('modal');if(!md.hidden&&md.querySelector('[data-act=again]'))showWin(true);else notice(`${nmx}「もう一度遊ぼう！」`)}return}
     if(m.t==='leave'&&c._seat!=null){const s=c._seat;if(!N.started){N.seats[s]=null;for(const k in N.tokSeat)if(N.tokSeat[k]===s)delete N.tokSeat[k]}delete N.conns[s];if(N.started)N.off[s]=Date.now();hostSave();hostLobbyBc();N.bc({t:'off',off:N.off});netUI();if(G&&P)render()}
   });
   const drop=()=>{if(NET!==N)return;const s=c._seat;if(s==null||N.conns[s]!==c)return;delete N.conns[s];
@@ -1740,13 +1741,17 @@ function hostConn(N,c){
     hostLobbyBc();N.bc({t:'off',off:N.off});netUI();if(G&&P)try{render()}catch(e){}};
   c._drop=drop;c.on('close',drop);c.on('error',drop);
 }
-function hostStart(){const N=NET;if(!N||!N.host)return;
+function hostStart(){const N=NET;if(!N||!N.host)return;N.req=[];
   N.gseats=[0,1,2,3].map(i=>N.seats[i]?{name:N.seats[i].name}:{cpu:true,lv:N.cpu[i-1]});
   N.seed=(Math.random()*4294967296)>>>0;N.gid=Date.now().toString(36);N.started=true;N.evs=[];N.ids=new Set();N.off={};
   for(const k in N.conns)if(!N.conns[k]||!N.conns[k].open)N.off[k]=Date.now();
   hostSave();for(const k in N.conns){const c=N.conns[k];if(c&&c.open)try{c.send({t:'start',seed:N.seed,seats:N.gseats,you:+k,gid:N.gid})}catch(x){}}
   hideTitle();newGame({seed:N.seed,seats:N.gseats,me:0});netUI();
 }
+function hostRelobby(){const N=NET;if(!N||!N.host)return;
+  N.started=false;N.evs=[];N.ids=new Set();N.off={};
+  for(const k of [1,2,3])if(N.seats[k]&&!(N.conns[k]&&N.conns[k].open)){for(const t in N.tokSeat)if(N.tokSeat[t]===k)delete N.tokSeat[t];N.seats[k]=null}
+  hostSave();N.bc({t:'relobby'});GEN++;$('modal').hidden=true;showTitle('lobby');hostLobbyBc()}
 function hostCpu(s){const N=NET;if(!N||!N.host||!N.started||!P[s]||P[s].cpu)return;N.send({s:-1,k:'cpu',v:s,id:'cpu'+s+'.'+N.gid})}
 /* guest */
 async function guestJoin(code,name){
@@ -1774,11 +1779,12 @@ function gConnect(N){
 function gRetry(N){if(NET!==N||N.closed||N.retryT)return;netUI();N.retryT=setTimeout(()=>{N.retryT=0;if(NET!==N)return;try{if(N.peer.disconnected&&!N.peer.destroyed)N.peer.reconnect()}catch(e){}if(N.peer.open)gConnect(N);else gRetry(N)},N.tries>8?5000:2500)}
 function gApply(N,e){if(e.n<N.have)return;if(e.n>N.have){try{N.conn.send({t:'hello',tok:N.tok,name:N.name,have:N.have,gid:N.gid})}catch(x){}return}N.have++;if(e.id)delete N.pend[e.id];pushEv(e)}
 function guestMsg(N,m){if(!m||typeof m!=='object')return;
+  if(m.t==='relobby'){N.started=false;N.asked=false;N.have=0;N.gid=null;N.pend={};GEN++;$('modal').hidden=true;showTitle('lobby');return}
   if(m.t==='lobby'){N.lobby=m;N.seat=m.you;TJ.busy=false;if(!N.started&&(TVIEW==='wait'||TVIEW==='lobby'||$('title').hidden&&!G))showTitle('lobby');else if(TVIEW==='lobby')drawTitle();return}
   if(m.t==='full'){netFail(m.why==='started'?'この部屋はもう対戦が始まっています':'この部屋は満員です');LS.del('hx-join');leaveNet();return}
   if(m.t==='bye'){if(G&&G.phase==='over'&&$('title').hidden){LS.del('hx-join');leaveNet();notice('ホストが部屋を閉じました。盤面はこのまま見られます');try{render()}catch(e){}return}const was=!$('title').hidden;LS.del('hx-join');leaveNet();GEN++;$('modal').hidden=true;showTitle(was?'online':'menu');TJ.err='ホストが部屋を閉じました';drawTitle();return}
   if(m.t==='off'){N.off=m.off||{};netUI();if(G&&P)try{render()}catch(e){}return}
-  if(m.t==='start'){N.gid=m.gid;N.have=0;N.seat=m.you;N.started=true;N.pend={};hideTitle();newGame({seed:m.seed,seats:m.seats,me:m.you});netUI();return}
+  if(m.t==='start'){N.asked=false;N.gid=m.gid;N.have=0;N.seat=m.you;N.started=true;N.pend={};hideTitle();newGame({seed:m.seed,seats:m.seats,me:m.you});netUI();return}
   if(m.t==='sync'){N.seat=m.you;N.started=true;TJ.busy=false;
     if(m.from===0||N.gid!==m.gid){N.gid=m.gid;N.have=0;N.pend={};hideTitle();newGame({seed:m.seed,seats:m.seats,me:m.you})}
     if(m.evs.length>3)N.catching=true;(m.evs||[]).forEach(e=>gApply(N,e));if(!N.catching)render();netUI();return}
