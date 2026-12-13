@@ -930,8 +930,11 @@ function offerBody(gv,wv){const ch=(o,sg)=>R.filter(r=>o[r]).map(r=>`<span class
   const af={...P[ME].res};R.forEach(r=>af[r]+=(gv[r]||0)-(wv[r]||0));const ok=R.every(r=>af[r]>=0);
   return`<div class="offer2"><div class="ogive"><p>あなたが<b>渡す</b></p>${ch(wv,'−')}</div><div class="oarr">⇄</div><div class="oget"><p>あなたが<b>もらう</b></p>${ch(gv,'＋')}</div></div>
   ${ok?`<p class="oaft">交換後のあなたの手札　${R.map(r=>`<span class="${(gv[r]||0)?'up':(wv[r]||0)?'dn':''}">${icon(r)}${af[r]}</span>`).join('')}</p>`:''}`}
+function autoPass(pi,wv){const who=P[pi].cpu?pFace(pi,'face'):`<i class="sw" style="background:${P[pi].color}"></i>`;
+  ptoast(`${who}<b>${esc(P[pi].name)}</b>から交換の提案<small>（${R.filter(r=>wv[r]).map(r=>RN[r]).join('・')}が足りないのでパス）</small>`,P[pi].color,false)}
 function humanOffer(pi,gv,wv){
   if(window.__autoOffer)return Promise.resolve(window.__autoOffer(pi,gv,wv));
+  if(!R.every(r=>P[ME].res[r]>=(wv[r]||0))){autoPass(pi,wv);return Promise.resolve(false)}
   return new Promise(res=>{const m=$('modal'),can=R.every(r=>P[ME].res[r]>=(wv[r]||0)),desc=o=>R.filter(r=>o[r]).map(r=>`<span class="ri">${icon(r)}${RN[r]}×${o[r]}</span>`).join('');
     m.innerHTML=`<div class="box"><div class="sp">${pFace(pi,'pface')}<div><h3>${P[pi].name}からの交換提案</h3><p class="note">Lv${P[pi].lv}・${CHAR[P[pi].lv-1].kind}</p></div></div>
     ${offerBody(gv,wv)}
@@ -1179,6 +1182,7 @@ async function doOffer(pi,v){
 function countdown(m,sec,done){const n=m.querySelector('[data-n]');if(!n)return()=>{};const base=n.textContent;let t=sec;n.textContent=`${base}（${t}）`;
   const iv=setInterval(()=>{if(m.hidden||!m.contains(n)){clearInterval(iv);return}t--;n.textContent=`${base}（${t}）`;if(t<=0){clearInterval(iv);done()}},1000);return()=>clearInterval(iv)}
 function replyUI(o){
+  if(!R.every(r=>P[ME].res[r]>=o.wv[r])){autoPass(o.pi,o.wv);emit({s:ME,k:'reply',v:{oid:o.oid,ok:false}});return}
   const m=$('modal'),can=R.every(r=>P[ME].res[r]>=o.wv[r]),desc=x=>R.filter(r=>x[r]).map(r=>`<span class="ri">${icon(r)}${RN[r]}×${x[r]}</span>`).join('');
   m.innerHTML=`<div class="box"><div class="sp"><span class="sw big" style="background:${P[o.pi].color}"></span><div><h3>${P[o.pi].name}からの交換提案</h3></div></div>
   ${offerBody(o.gv,o.wv)}
