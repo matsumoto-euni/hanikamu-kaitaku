@@ -224,6 +224,13 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 @keyframes ordin{from{opacity:0;transform:translateX(-30px) scale(.9)}to{opacity:1;transform:none}}
 .onum{display:inline-block;min-width:2.6em;font-size:13px;color:#b35a1f}
 .lvb{position:absolute;top:-13px;right:6px;font-size:11px;font-weight:800;background:#ffd166;color:#3a2600;border-radius:6px;padding:0 5px;line-height:16px;box-shadow:0 2px 4px #0005;z-index:1}
+.offer2{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:stretch;margin:6px 0}
+.offer2>div:not(.oarr){border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;justify-content:center}
+.offer2 p{width:100%;margin:0 0 2px;text-align:center;font-weight:800;font-size:13px}.offer2 p b{font-size:16px}
+.ogive{background:#fde3df;border:2px solid #e07a6c}.ogive p b{color:#b3261e}.oget{background:#dff3df;border:2px solid #5aa65a}.oget p b{color:#23762a}
+.oarr{align-self:center;font-size:24px;font-weight:900;color:#8a6a40}
+.oc{display:flex;flex-direction:column;align-items:center;line-height:1.1}.oc svg{width:38px;height:31px}.oc b{font-size:18px}.ogive .oc b{color:#b3261e}.oget .oc b{color:#23762a}.oc small{font-size:11px;font-weight:700;opacity:.75}
+.oaft{margin:4px 0 8px;font-size:12px;font-weight:800;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}.oaft span{display:inline-flex;align-items:center}.oaft svg{width:22px;height:18px}.oaft .up{color:#23762a}.oaft .dn{color:#b3261e}
 .offer{display:grid;grid-template-columns:1fr 1fr;gap:10px}.offer .ri{font-weight:800;margin-bottom:4px}.offer .ri svg{width:34px;height:28px}
 .stt{display:block;text-align:center;font-size:32px}
 .stw{display:grid;gap:10px;width:100%;text-align:center}.sopp{display:flex;justify-content:center;gap:14px}.sopp div{display:grid;justify-items:center;gap:2px}.sopp small{font-size:12px;opacity:.7}
@@ -885,12 +892,16 @@ async function cpuTradePlayers(pi,t){
     }}
   return false;
 }
+function offerBody(gv,wv){const ch=(o,sg)=>R.filter(r=>o[r]).map(r=>`<span class="oc">${icon(r)}<b>${sg}${o[r]}</b><small>${RN[r]}</small></span>`).join('');
+  const af={...P[ME].res};R.forEach(r=>af[r]+=(gv[r]||0)-(wv[r]||0));const ok=R.every(r=>af[r]>=0);
+  return`<div class="offer2"><div class="ogive"><p>あなたが<b>渡す</b></p>${ch(wv,'−')}</div><div class="oarr">⇄</div><div class="oget"><p>あなたが<b>もらう</b></p>${ch(gv,'＋')}</div></div>
+  ${ok?`<p class="oaft">交換後のあなたの手札　${R.map(r=>`<span class="${(gv[r]||0)?'up':(wv[r]||0)?'dn':''}">${icon(r)}${af[r]}</span>`).join('')}</p>`:''}`}
 function humanOffer(pi,gv,wv){
   if(window.__autoOffer)return Promise.resolve(window.__autoOffer(pi,gv,wv));
   return new Promise(res=>{const m=$('modal'),can=R.every(r=>P[ME].res[r]>=(wv[r]||0)),desc=o=>R.filter(r=>o[r]).map(r=>`<span class="ri">${icon(r)}${RN[r]}×${o[r]}</span>`).join('');
     m.innerHTML=`<div class="box"><div class="sp">${pFace(pi,'pface')}<div><h3>${P[pi].name}からの交換提案</h3><p class="note">Lv${P[pi].lv}・${CHAR[P[pi].lv-1].kind}</p></div></div>
-    <div class="offer"><div><p class="lab">あなたがもらう</p>${desc(gv)}</div><div><p class="lab">あなたが出す</p>${desc(wv)}</div></div>
-    <button class="go" data-y ${can?'':'disabled'}>${can?'受ける':'その資源を持っていません'}</button><button class="close" data-n>断る</button></div>`;
+    ${offerBody(gv,wv)}
+    <button class="go" data-y ${can?'':'disabled'}>${can?'交換する':'渡す資源が足りません'}</button><button class="close" data-n>断る</button></div>`;
     m.hidden=false;m.dataset.hin=1;SFX.turn();let sent=false;const fin=ok=>{if(sent)return;sent=true;stop();m.hidden=true;m.onclick=null;res(ok)};const stop=NET?countdown(m,20,()=>fin(false)):()=>{};m.onclick=e=>{const y=e.target.closest('[data-y]'),n=e.target.closest('[data-n]');if((y&&!y.disabled)||n)fin(!!y)}});
 }
 function cpuDiscard2(pi,n){const p=P[pi],c=COST[cpuTarget(pi)],w=resW(pi);for(let k=0;k<n;k++){const r=R.filter(x=>p.res[x]>0).sort((x,y)=>((p.res[y]-(c[y]||0))-(p.res[x]-(c[x]||0)))||(w[x]-w[y]))[0];p.res[r]--}}
@@ -1133,8 +1144,8 @@ function countdown(m,sec,done){const n=m.querySelector('[data-n]');if(!n)return(
 function replyUI(o){
   const m=$('modal'),can=R.every(r=>P[ME].res[r]>=o.wv[r]),desc=x=>R.filter(r=>x[r]).map(r=>`<span class="ri">${icon(r)}${RN[r]}×${x[r]}</span>`).join('');
   m.innerHTML=`<div class="box"><div class="sp"><span class="sw big" style="background:${P[o.pi].color}"></span><div><h3>${P[o.pi].name}からの交換提案</h3></div></div>
-  <div class="offer"><div><p class="lab">あなたがもらう</p>${desc(o.gv)}</div><div><p class="lab">あなたが出す</p>${desc(o.wv)}</div></div>
-  <button class="go" data-y ${can?'':'disabled'}>${can?'受ける':'その資源を持っていません'}</button><button class="close" data-n>断る</button></div>`;
+  ${offerBody(o.gv,o.wv)}
+  <button class="go" data-y ${can?'':'disabled'}>${can?'交換する':'渡す資源が足りません'}</button><button class="close" data-n>断る</button></div>`;
   m.hidden=false;m.dataset.oid=o.oid;SFX.turn();
   let sent=false;const fin=ok=>{if(sent)return;sent=true;stopCD();if(m.dataset.oid===o.oid){m.hidden=true;m.onclick=null;m.dataset.oid=''}emit({s:ME,k:'reply',v:{oid:o.oid,ok}})};
   const stopCD=countdown(m,20,()=>fin(false));
@@ -1183,7 +1194,7 @@ function drawTrade(){
     const tg=R.reduce((s,r)=>s+T.gv[r],0),tw=R.reduce((s,r)=>s+T.wv[r],0),ok=!INF&&!G.offer&&tg>0&&tw>0&&R.every(r=>T.gv[r]<=p.res[r]);
     const st=(k,r)=>`<span class="step"><button data-m="${k}" data-r="${r}" data-k="-1" aria-label="減らす">−</button><b>${T[k][r]}</b><button data-m="${k}" data-r="${r}" data-k="1" aria-label="増やす">＋</button></span>`;
     const desc=o=>R.filter(r=>o[r]).map(r=>RN[r]+o[r]).join('・')||'—';
-    body=`<p class="hint">複数の資源を組み合わせて提案できます。${NET?'CPUは得な条件なら応じ、人には受けるか断るかを聞きます。':'CPUは自分に得な条件なら応じます。'}</p><div class="trow th"><span></span><span>出す</span><span>もらう</span></div>${R.map(r=>`<div class="trow"><span class="ri">${icon(r)}<span>${RN[r]}<small>所持${p.res[r]}</small></span></span>${st('gv',r)}${st('wv',r)}</div>`).join('')}<p class="sum">${desc(T.gv)} → ${desc(T.wv)}</p>${G.offer&&G.offer.pi===ME?`<button class="close" data-act="offerX">提案を取り下げる</button>`:`<button class="go" data-act="offer" ${ok?'':'disabled'}>${NET?'みんなに提案する':'CPUに提案する'}</button>`}`;
+    body=`<p class="hint">複数の資源を組み合わせて提案できます。${NET?'CPUは得な条件なら応じ、人には受けるか断るかを聞きます。':'CPUは自分に得な条件なら応じます。'}</p><div class="trow th"><span></span><span>渡す</span><span>もらう</span></div>${R.map(r=>`<div class="trow"><span class="ri">${icon(r)}<span>${RN[r]}<small>所持${p.res[r]}</small></span></span>${st('gv',r)}${st('wv',r)}</div>`).join('')}<p class="sum">${desc(T.gv)} → ${desc(T.wv)}</p>${G.offer&&G.offer.pi===ME?`<button class="close" data-act="offerX">提案を取り下げる</button>`:`<button class="go" data-act="offer" ${ok?'':'disabled'}>${NET?'みんなに提案する':'CPUに提案する'}</button>`}`;
   }
   m.innerHTML=`<div class="box"><div class="tabs"><button data-tab="bank" class="${T.tab==='bank'?'on':''}">銀行・港</button><button data-tab="cpu" class="${T.tab==='cpu'?'on':''}">${NET?'ほかの人と交渉':'CPUと交渉'}</button></div>${body}<p class="msg">${T.msg}</p><button class="close" data-act="close">閉じる</button></div>`;
   m.onclick=e=>{
