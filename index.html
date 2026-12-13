@@ -278,6 +278,12 @@ header #new{display:none}
 .wwin .wdot{display:block;width:56px;height:56px;margin:6px auto;border-radius:50%;background:var(--pc);border:3px solid #fff;box-shadow:0 3px 8px #0004}
 .wwin .wname{font-size:28px;font-weight:900;color:#3a2600;line-height:1.15}.wwin .wttl{font-size:17px;font-weight:800;color:#7a4a10}.wwin .wpt{display:inline-block;margin-top:4px;background:var(--pc);color:#fff;text-shadow:0 1px 2px #0008;border-radius:10px;padding:0 10px;font-weight:900;font-size:16px}
 @keyframes wpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.rmt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0 4px;text-align:start}
+.rmh{margin:0 0 4px;font-weight:800;font-size:14px}.rmh b{color:#c0392b;font-size:16px}
+.rmr{display:flex;align-items:center;gap:6px;padding:3px 0;border-top:1px dashed #e3d6bd;font-size:14px;font-weight:700}.rmr .rnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs{box-shadow:none!important;border:0!important;min-height:0;font-size:12px;font-weight:800;border-radius:8px;padding:1px 7px;white-space:nowrap}.rs.ok{background:#dff3df;color:#23762a}.rs.wait{background:#f2ece0;color:#8a6a40}.rs.off{background:#fde3df;color:#b3261e}.rs.host{background:#fff3c4;color:#7a4a10}
+.rmn{margin:6px 0 0;font-size:12px;font-weight:700;color:#7a5a30;text-align:center}.rmn.hot{color:#23762a;font-size:14px}
+.go.glow{animation:goglow 1.2s ease-in-out infinite}@keyframes goglow{50%{box-shadow:0 0 0 4px #ffd16699,0 6px 18px #ffb300aa}}
 .final .rkn{width:2.4em;font-size:13px;color:#8a6a40;flex:none}.final .face{width:24px;height:24px;flex:none}.final .win{background:#fff3c4;border-radius:8px;padding-left:4px;padding-right:4px}
 .wq{margin-top:8px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px;margin-bottom:8px}.wq p{margin:0;font-size:15px}.wface{width:56px;height:56px;flex:none}
 .lvrow{margin-bottom:10px;font-weight:800;font-size:14px}
@@ -1252,6 +1258,17 @@ function drawTrade(){
     }
   };
 }
+/* rematch status shared by host and members */
+const rmReady=()=>NET?(NET.host?[...(NET.ready||[])]:(NET.readyL||[])):[];
+function rematchHTML(){const N=NET,rd=rmReady(),hs=[0,1,2,3].filter(i=>P[i]&&!P[i].cpu),gs=hs.filter(i=>i!==0),n=gs.filter(i=>rd.includes(i)).length;
+  const st=i=>i===0?`<span class="rs host">ホスト${N.host?'（あなた）':''}</span>`:rd.includes(i)?`<span class="rs ok">✓ もう一度やりたい</span>`:(N.off&&N.off[i])?`<span class="rs off">接続が切れています</span>`:`<span class="rs wait">結果を見ています…</span>`;
+  const all=gs.length>0&&n===gs.length;
+  return`<div class="rmt" data-rm><p class="rmh">もう一度あそぶ？ <b>${n}/${gs.length}人</b>が希望</p>
+    ${hs.map(i=>`<div class="rmr"><i class="sw" style="background:${P[i].color}"></i><span class="rnm">${esc(P[i].name)}${i===ME?'<span class="meb">あなた</span>':''}</span>${st(i)}</div>`).join('')}
+    ${N.host?(all?`<p class="rmn hot">全員そろいました！ 下のボタンで始めましょう</p>`:n?`<p class="rmn">希望した人がいます。そろったら始めましょう</p>`:''):`<p class="rmn">${N.asked?'ホストが始めるのを待っています…':'押すとホストとみんなに伝わります'}</p>`}</div>
+  ${N.host?`<button class="go${all?' glow':''}" data-act="again">このメンバーでもう一度${gs.length?`（${n}/${gs.length}人 希望）`:''}</button><button class="close" data-act="relobby">部屋に戻る（CPUや参加者を変える）</button>`
+    :`<button class="go" data-act="ask" ${N.asked?'disabled':''}>${N.asked?'✓ 希望を伝えました':'もう一度やりたい！'}</button>`}`}
+function rmRefresh(){if(!G||G.phase!=='over')return;const md=$('modal');if(!md.hidden&&md.querySelector('[data-rm]'))showWin(true);try{render()}catch(e){}}
 function winMoment(){const w=G.winner,o=$('winov');if(CATCH()||!o){showWin();return}
   o.innerHTML=`<div class="c">👑</div>${P[w].cpu?pFace(w,'pface'):`<div class="dot" style="background:${P[w].color}"></div>`}<div class="n">${w===ME?'あなた':esc(P[w].name)}</div><div class="t">${w===ME?'の勝ち！ 10点達成！':'の勝利！ 10点達成'}</div><div class="s">タップで結果へ</div>`;
   o.hidden=false;G.winFx=1;if(!NET)clearSave();SFX.win();confetti(w===ME);say(w,'win');
@@ -1262,11 +1279,11 @@ function showWin(again){
   const top=P[w].cpu?w:[0,1,2,3].filter(i=>P[i].cpu).sort((a,b)=>P[b].lv-P[a].lv)[0],lk=P[w].cpu?'win':'lose';
   const rk=[0,1,2,3].sort((a,b)=>(b===w)-(a===w)||vp(b,false)-vp(a,false));
   const who=i=>P[i].cpu?pFace(i,'face'):`<i class="sw" style="background:${P[i].color}"></i>`;
-  m.innerHTML=`<div class="box"><div class="wwin" style="--pc:${P[w].color}"><div class="wcrown">👑</div>${P[w].cpu?pFace(w,'wbig'):`<span class="wdot"></span>`}
+  m.innerHTML=`<div class="box"><div class="wwin${P[w].color==='#f4f4f4'?' lt':''}" style="--pc:${P[w].color==='#f4f4f4'?'#8a8f99':P[w].color}"><div class="wcrown">👑</div>${P[w].cpu?pFace(w,'wbig'):`<span class="wdot"></span>`}
     <div class="wname">${w===ME?'あなた':esc(P[w].name)}</div><div class="wttl">${w===ME?'の勝ち！おめでとう！':'の勝ち！'}</div><div class="wpt">${vp(w,false)}点</div></div>
     <div class="final">${rk.map((i,k)=>`<div class="${i===w?'win':''}"><span class="rkn">${k+1}位</span>${who(i)}${esc(P[i].name)}${NET&&i===ME?'<span class="meb">あなた</span>':''}<b>${vp(i,false)}点</b></div>`).join('')}</div>
-    ${top!=null?`<div class="wq">${pFace(top,'wface')}<p><b>${P[top].name}</b>「${CHAR[P[top].lv-1].lines[lk]}」</p></div>`:''}${!NET?`<button class="go" data-act="new">同じ相手でもう一度</button><button class="close" data-act="new2">相手を変えて遊ぶ</button>`:NET.host?`${NET.req&&NET.req.length?`<p class="note" style="text-align:center;font-weight:800">${NET.req.map(esc).join('・')}「もう一度遊ぼう！」</p>`:''}<button class="go" data-act="again">このメンバーでもう一度</button><button class="close" data-act="relobby">部屋に戻る（CPUや参加者を変える）</button>`:`<button class="go" data-act="ask" ${NET.asked?'disabled':''}>${NET.asked?'ホストに伝えました':'「もう一度遊ぼう」とホストに伝える'}</button><p class="note" style="text-align:center">ホストが始めると、同じ部屋で次の対戦が始まります</p>`}<button class="close" data-act="menu">メニューへ</button><button class="close" data-act="x">盤面を見る</button></div>`;
-  m.hidden=false;m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.hidden=true;m.onclick=null;const a=b.dataset.act;if(a==='new')newGame();else if(a==='again'&&NET&&NET.host)hostStart();else if(a==='relobby'&&NET&&NET.host)hostRelobby();else if(a==='ask'&&NET&&!NET.host){NET.asked=true;try{NET.conn.send({t:'again'})}catch(x){}notice('ホストに伝えました');showWin(true)}else if(a==='new2'){GEN++;showTitle('cpu')}else if(a==='menu'){showTitle('menu')}};
+    ${top!=null?`<div class="wq">${pFace(top,'wface')}<p><b>${P[top].name}</b>「${CHAR[P[top].lv-1].lines[lk]}」</p></div>`:''}${!NET?`<button class="go" data-act="new">同じ相手でもう一度</button><button class="close" data-act="new2">相手を変えて遊ぶ</button>`:rematchHTML()}<button class="close" data-act="menu">メニューへ</button><button class="close" data-act="x">盤面を見る</button></div>`;
+  m.hidden=false;m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.hidden=true;m.onclick=null;const a=b.dataset.act;if(a==='new')newGame();else if(a==='again'&&NET&&NET.host)hostStart();else if(a==='relobby'&&NET&&NET.host)hostRelobby();else if(a==='ask'&&NET&&!NET.host){NET.asked=true;NET.readyL=[...new Set([...(NET.readyL||[]),ME])];try{NET.conn.send({t:'again'})}catch(x){}showWin(true)}else if(a==='new2'){GEN++;showTitle('cpu')}else if(a==='menu'){showTitle('menu')}};
 }
 
 /* ---- drawing ---- */
@@ -1457,7 +1474,7 @@ function render(){
   else if(!r)s='サイコロを振ろう';
   else s='建設や交易が済んだら「ターン終了」';
   const nt=G.note&&Date.now()-G.note.at<4000&&(G.cur===ME&&G.phase==='main'||G.phase==='over');if(nt)s=G.note.m;
-  $('st').textContent=s;$('bRes').hidden=G.phase!=='over';
+  $('st').textContent=s;$('bRes').hidden=G.phase!=='over';if(G.phase==='over'){const n=rmReady().length;$('bRes').textContent=NET?(NET.host?(n?`結果・再戦（${n}人 希望）`:'結果・再戦'):(NET.asked?'結果（再戦待ち）':'結果・再戦')):'結果を見る'}
   {const tp=$('turnp'),on=G.phase!=='over'&&P[G.cur];tp.hidden=!on;if(on){const c=P[G.cur],h=`${c.cpu?pFace(G.cur,'face'):''}${G.cur===ME?'あなた':esc(c.name)}の番`;tp.style.setProperty('--pc',c.color);tp.classList.toggle('lt',c.color==='#f4f4f4');if(tp.innerHTML!==h)tp.innerHTML=h}}
   $('pl').classList.toggle('turn',G.phase!=='over');
   {const myT=G.phase==='main'&&G.cur===ME&&TW===ME&&!INF;const cx=myT&&((['road','settle','city'].includes(G.mode)&&!pend)||(pend&&pend.kind==='robber'&&G.cancelable==='knight')||(G.mode==='free'&&G.free===2&&G.freeCard));$('stX').hidden=!cx;}$('st').parentNode.classList.toggle('warn',!!nt);
@@ -1791,21 +1808,21 @@ function hostConn(N,c){
       const old=N.conns[seat];if(old&&old!==c)try{old.close()}catch(x){}
       N.conns[seat]=c;c._seat=seat;N.off[seat]=0;N.seen[seat]=Date.now();hostSave();hostLobbyBc();
       if(N.started){const from=m.gid===N.gid&&m.have<=N.evs.length?m.have|0:0;try{c.send({t:'sync',seed:N.seed,seats:N.gseats,you:seat,gid:N.gid,from,evs:N.evs.slice(from)})}catch(x){}}
-      N.bc({t:'off',off:N.off});netUI();if(G&&P)render();return}
+      N.bc({t:'off',off:N.off});if(N.ready&&N.ready.size)try{c.send({t:'ready',r:[...N.ready]})}catch(x){}netUI();if(G&&P)render();return}
     if(m.t==='claim'&&c._tok&&N.started){const k=m.k|0;if(!freeSeats(N).includes(k)){const fs=freeSeats(N);try{c.send(fs.length?{t:'pick',seats:fs.map(q=>({k:q,name:N.seats[q].name})),err:'その席には入れませんでした'}:{t:'full',why:'started'})}catch(x){}return}
       for(const t in N.tokSeat)if(N.tokSeat[t]===k)delete N.tokSeat[t];N.tokSeat[c._tok]=k;N.seats[k].tok=c._tok;hostSave();
       const nmx=N.seats[k].name;notice(`${nmx}の席に別の端末から入り直しました`);H({t:'hello',tok:c._tok,name:nmx,have:0,gid:null});return}
     if(m.t==='ev'&&c._seat!=null&&m.e&&m.e.s===c._seat){N.send({s:m.e.s,k:String(m.e.k),v:m.e.v,id:String(m.e.id||'')});return}
-    if(m.t==='again'&&c._seat!=null){const nmx=(N.seats[c._seat]||{}).name||'ゲスト';N.req=N.req||[];if(!N.req.includes(nmx))N.req.push(nmx);SFX.turn();if(G&&G.phase==='over'){const md=$('modal');if(!md.hidden&&md.querySelector('[data-act=again]'))showWin(true);else notice(`${nmx}「もう一度遊ぼう！」`)}return}
+    if(m.t==='again'&&c._seat!=null){const nmx=(N.seats[c._seat]||{}).name||'ゲスト';N.ready=N.ready||new Set();N.ready.add(c._seat);N.bc({t:'ready',r:[...N.ready]});SFX.turn();if(G&&G.phase==='over'){ptoast(`<b>${esc(nmx)}</b>が もう一度やりたい！`,P[c._seat]?P[c._seat].color:'#ffd166',true);rmRefresh()}return}
     if(m.t==='leave'&&c._seat!=null){const s=c._seat;if(!N.started){N.seats[s]=null;for(const k in N.tokSeat)if(N.tokSeat[k]===s)delete N.tokSeat[k]}delete N.conns[s];if(N.started)N.off[s]=Date.now();hostSave();hostLobbyBc();N.bc({t:'off',off:N.off});netUI();if(G&&P)render()}
   };
   c.on('data',H);
   const drop=()=>{if(NET!==N)return;const s=c._seat;if(s==null||N.conns[s]!==c)return;delete N.conns[s];
     if(!N.started){N.seats[s]=null;for(const k in N.tokSeat)if(N.tokSeat[k]===s)delete N.tokSeat[k];hostSave()}else N.off[s]=Date.now();
-    hostLobbyBc();N.bc({t:'off',off:N.off});netUI();if(G&&P)try{render()}catch(e){}};
+    hostLobbyBc();N.bc({t:'off',off:N.off});netUI();if(G&&P)try{render()}catch(e){}rmRefresh()};
   c._drop=drop;c.on('close',drop);c.on('error',drop);
 }
-function hostStart(){const N=NET;if(!N||!N.host)return;N.req=[];
+function hostStart(){const N=NET;if(!N||!N.host)return;N.ready=new Set();
   N.gseats=[0,1,2,3].map(i=>N.seats[i]?{name:N.seats[i].name}:{cpu:true,lv:N.cpu[i-1]});
   N.seed=(Math.random()*4294967296)>>>0;N.gid=Date.now().toString(36);N.started=true;N.evs=[];N.ids=new Set();N.off={};
   for(const k in N.conns)if(!N.conns[k]||!N.conns[k].open)N.off[k]=Date.now();
@@ -1813,7 +1830,7 @@ function hostStart(){const N=NET;if(!N||!N.host)return;N.req=[];
   hideTitle();newGame({seed:N.seed,seats:N.gseats,me:0});netUI();
 }
 function hostRelobby(){const N=NET;if(!N||!N.host)return;
-  N.started=false;N.evs=[];N.ids=new Set();N.off={};
+  N.started=false;N.evs=[];N.ids=new Set();N.off={};N.ready=new Set();
   for(const k of [1,2,3])if(N.seats[k]&&!(N.conns[k]&&N.conns[k].open)){for(const t in N.tokSeat)if(N.tokSeat[t]===k)delete N.tokSeat[t];N.seats[k]=null}
   hostSave();N.bc({t:'relobby'});GEN++;$('modal').hidden=true;showTitle('lobby');hostLobbyBc()}
 function hostCpu(s){const N=NET;if(!N||!N.host||!N.started||!P[s]||P[s].cpu)return;N.send({s:-1,k:'cpu',v:s,id:'cpu'+s+'.'+N.gid})}
@@ -1843,13 +1860,14 @@ function gConnect(N){
 function gRetry(N){if(NET!==N||N.closed||N.retryT)return;netUI();N.retryT=setTimeout(()=>{N.retryT=0;if(NET!==N)return;try{if(N.peer.disconnected&&!N.peer.destroyed)N.peer.reconnect()}catch(e){}if(N.peer.open)gConnect(N);else gRetry(N)},N.tries>8?5000:2500)}
 function gApply(N,e){if(e.n<N.have)return;if(e.n>N.have){try{N.conn.send({t:'hello',tok:N.tok,name:N.name,have:N.have,gid:N.gid})}catch(x){}return}N.have++;if(e.id)delete N.pend[e.id];pushEv(e)}
 function guestMsg(N,m){if(!m||typeof m!=='object')return;
-  if(m.t==='relobby'){N.started=false;N.asked=false;N.have=0;N.gid=null;N.pend={};GEN++;$('modal').hidden=true;showTitle('lobby');return}
+  if(m.t==='relobby'){N.started=false;N.asked=false;N.readyL=[];N.have=0;N.gid=null;N.pend={};GEN++;$('modal').hidden=true;showTitle('lobby');return}
   if(m.t==='lobby'){N.lobby=m;N.seat=m.you;TJ.busy=false;if(!N.started&&(TVIEW==='wait'||TVIEW==='lobby'||$('title').hidden&&!G))showTitle('lobby');else if(TVIEW==='lobby')drawTitle();return}
   if(m.t==='pick'){TJ.pick=m.seats;TJ.err=m.err||'';TJ.busy=false;showTitle('pick');return}
   if(m.t==='full'){netFail(m.why==='started'?'この部屋はもう対戦が始まっています（入り直せる席がありません）':'この部屋は満員です');LS.del('hx-join');leaveNet();return}
   if(m.t==='bye'){if(G&&G.phase==='over'&&$('title').hidden){LS.del('hx-join');leaveNet();notice('ホストが部屋を閉じました。盤面はこのまま見られます');try{render()}catch(e){}return}const was=!$('title').hidden;LS.del('hx-join');leaveNet();GEN++;GAMEOFF=true;$('modal').hidden=true;showTitle(was?'online':'menu');TJ.err='ホストが部屋を閉じました';drawTitle();return}
+  if(m.t==='ready'){const before=N.readyL||[];N.readyL=m.r||[];N.readyL.filter(i=>!before.includes(i)&&i!==ME).forEach(i=>{if(P&&P[i])ptoast(`<b>${esc(P[i].name)}</b>が もう一度やりたい！`,P[i].color,false)});rmRefresh();return}
   if(m.t==='off'){N.off=m.off||{};netUI();if(G&&P)try{render()}catch(e){}return}
-  if(m.t==='start'){N.asked=false;N.gid=m.gid;N.have=0;N.seat=m.you;N.started=true;N.pend={};hideTitle();newGame({seed:m.seed,seats:m.seats,me:m.you});netUI();return}
+  if(m.t==='start'){N.asked=false;N.readyL=[];N.gid=m.gid;N.have=0;N.seat=m.you;N.started=true;N.pend={};hideTitle();newGame({seed:m.seed,seats:m.seats,me:m.you});netUI();return}
   if(m.t==='sync'){N.seat=m.you;N.started=true;TJ.busy=false;
     if(m.from===0||N.gid!==m.gid){N.gid=m.gid;N.have=0;N.pend={};hideTitle();newGame({seed:m.seed,seats:m.seats,me:m.you})}
     if(m.evs.length>3)N.catching=true;(m.evs||[]).forEach(e=>gApply(N,e));if(!N.catching)render();netUI();return}
