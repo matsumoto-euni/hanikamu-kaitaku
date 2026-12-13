@@ -763,7 +763,8 @@ async function doRoll(){
   const pi=G.cur,a=1+rand(6),b=1+rand(6),n=a+b;G.dice=[a,b];G.rolled=true;SFX.dice();
   if(n===7){
     log(`${nm(pi)}のサイコロ <b>7</b>　盗賊が出た！`);banner('盗賊が出た！');SFX.rob();render();
-    for(let i=0;i<4;i++){const c=cnt(P[i]);if(c>7){const k=Math.floor(c/2);if(P[i].cpu){cpuDiscard(i,k);log(`${nm(i)}が${k}枚捨てた`)}else{const sel=await hin(i,'discard',()=>humanDiscard(i,k));
+    const DP={};for(let i=0;i<4;i++){const c=cnt(P[i]);if(c>7&&!P[i].cpu)DP[i]=hin(i,'discard',()=>humanDiscard(i,Math.floor(c/2)))}
+    for(let i=0;i<4;i++){const c=cnt(P[i]);if(c>7){const k=Math.floor(c/2);if(P[i].cpu){cpuDiscard(i,k);log(`${nm(i)}が${k}枚捨てた`)}else{const sel=await DP[i];
       if(sel&&typeof sel==='object'&&R.every(r=>Number.isInteger(sel[r])&&sel[r]>=0&&sel[r]<=P[i].res[r])&&R.reduce((a,r)=>a+sel[r],0)===k)pay(P[i],sel);else cpuDiscard(i,k);log(`${nm(i)}が${k}枚捨てた`);render()}}}
     render();
     if(P[pi].cpu){await sleep(450);await moveRobber(pi,cpuRobberHex(pi))}
@@ -1384,6 +1385,7 @@ function render(){
   else if(k==='setupE')s='開拓地につながる道を置こう';
   else if(k==='robber')s=G.cancelable==='knight'?'騎士：盗賊を動かすタイルをタップ':'7が出たので盗賊を動かします（必須）：タイルをタップ';
   else if(G.phase==='setup')s=`${c.name}が配置中…`;
+  else if(NET&&G.phase==='main'&&[0,1,2,3].some(i=>i!==ME&&!P[i].cpu&&WT.some(w=>w.g===GEN&&w.p({s:i,k:'discard'}))))s=`${[0,1,2,3].filter(i=>i!==ME&&!P[i].cpu&&WT.some(w=>w.g===GEN&&w.p({s:i,k:'discard'}))).map(i=>P[i].name).join('・')}が捨てるカードを選んでいます…`;
   else if(WAIT&&P[WAIT.s]&&!P[WAIT.s].cpu)s=`${P[WAIT.s].name}の${({setupV:'配置',setupE:'配置',discard:'捨て札選び',robber:'盗賊の移動',victim:'奪う相手選び',offerResp:'交換の返事'})[WAIT.k]||'操作'}を待っています…${offNow(WAIT.s)?'（接続待ち）':''}`;
   else if(G.offer)s=G.offer.pi===ME?'交換の返事を待っています…':`${P[G.offer.pi].name}が交換を提案中…`;
   else if(G.cur!==ME)s=`${c.name}の番：${(logs[0]||'').replace(/<[^>]+>/g,'')}`;
