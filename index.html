@@ -47,7 +47,14 @@ h1 small{display:block;font-size:14px;font-weight:500;opacity:.8;margin-top:6px}
 .play{display:grid;gap:10px}
 #pl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:10px}
 .pc{background:#ffffff14;border-radius:12px;padding:6px 8px;border:2px solid transparent;font-size:13px;line-height:1.3}
-.pc.cur{border-color:#fff;background:#ffffff26}
+.pc{transition:opacity .3s,transform .3s}
+#pl.turn .pc:not(.cur){opacity:.7}
+.pc.cur{border-color:var(--pc,#fff);background:#ffffff2e;transform:translateY(-2px);box-shadow:0 4px 14px #0007}
+.pc.cur::after{content:"";position:absolute;inset:-5px;border-radius:15px;border:3px solid var(--pc,#fff);opacity:0;animation:curpulse 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes curpulse{0%,100%{opacity:0;transform:scale(.97)}50%{opacity:.85;transform:scale(1.02)}}
+.pc.cur .ordb{background:var(--pc,#fff);color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+#turnp{display:inline-flex;align-items:center;gap:3px;flex:none;background:var(--pc);color:#fff;text-shadow:0 1px 2px #0008;border-radius:10px;padding:2px 8px 2px 4px;font-weight:800;font-size:12px;white-space:nowrap;box-shadow:0 2px 6px #0006}
+#turnp[hidden]{display:none}#turnp .face{width:20px;height:20px;margin:-2px 0}#turnp.lt{color:#2b2118;text-shadow:none}
 .pn{display:flex;align-items:center;gap:5px;font-weight:800;font-size:14px}
 .pv{font-size:26px;font-weight:800;line-height:1.1}.pv small{font-size:13px;margin-left:2px}
 .ps{opacity:.85}
@@ -185,7 +192,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 <div id="pl"></div>
 <div class="board" id="board"><div id="banner" aria-live="polite"></div><div id="bdice" aria-live="polite"></div><div id="pop" aria-live="polite"></div><div class="stage"><svg id="bd" viewBox="-258 -248 516 496" role="img" aria-label="ゲーム盤"><g id="sb"></g><g id="dy"></g><g id="rob" pointer-events="none"><g id="robi"></g></g></svg></div></div>
 <div id="reveal" hidden></div>
-<div class="stbar"><span id="dice"></span><span id="st">島をつくっています…</span><button id="stX" hidden>やめる</button></div>
+<div class="stbar"><span id="dice"></span><span id="turnp" hidden></span><span id="st">島をつくっています…</span><button id="stX" hidden>やめる</button></div>
 </main>
 <style>
 .side{background:var(--sand);color:var(--ink);border-radius:18px;padding:14px;display:grid;gap:14px}
@@ -1372,7 +1379,7 @@ const pOrder=()=>G&&G.first!=null?[0,1,2,3].map(k=>(G.first+k)%4):[0,1,2,3];
 function render(){
   drawBoard();
   {const PO=pOrder(),key=PO.join(),pl=$('pl'),old={};if(pl.dataset.k&&pl.dataset.k!==key)pl.querySelectorAll('.pc').forEach(c=>old[c.dataset.i]=c.getBoundingClientRect());
-  const cards=P.map((p,i)=>`<div class="pc ${G.cur===i&&G.phase!=='over'?'cur':''}${vpd[i]&&Date.now()-vpd[i].at<1800?(vpd[i].d>0?' vup':' vdn'):''}" data-i="${i}" style="--pc:${p.color}">${G.first!=null?`<span class="ordb">${(i-G.first+4)%4+1}番</span>`:""}<div class="pn">${p.cpu?pFace(i,"face"):`<i class="sw" style="background:${p.color}"></i>`}<span class="pnm">${p.name}</span>${p.cpu?`<span class="lvb">Lv${p.lv}</span>`:""}${p.cpu?`<i class="sw sd" style="background:${p.color}"></i>`:""}</div><div class="pv" data-h="">${vp(i,i!==ME)}<small>点</small>${vpd[i]&&Date.now()-vpd[i].at<1800?`<em class="vpb ${vpd[i].d>0?'up':'dn'}" style="animation-delay:-${Date.now()-vpd[i].at}ms">${vpd[i].d>0?'+':'−'}${Math.abs(vpd[i].d)}</em>`:''}<span class="bar"><i style="width:${Math.min(100,vp(i,i!==ME)*10)}%;background:${p.color}"></i></span></div><div class="ps">手札${cnt(p)}・発展${p.dev.length}</div><div class="ps">騎士${p.knights}・道${roadLen(i)}</div><div class="mini"><span>手札<b>${cnt(p)}</b></span><span>発展<b>${p.dev.length}</b></span></div>${REVEAL&&!NET&&p.cpu?`<div class="hand">${R.map(r=>`<span><i class="sw" style="background:${RC[r]}"></i>${p.res[r]}</span>`).join('')}</div>${p.dev.length?`<div class="ps dv">${p.dev.map(d=>DN[d.t]).join('・')}</div>`:''}`:''}${G.lastProd&&G.dice&&G.lastProd.key===G.turnNo+':'+G.dice.join()&&Object.keys(G.lastProd.g[i]||{}).length&&Date.now()-(G.lastProdAt||0)<4000?`<div class="gainb">${Object.entries(G.lastProd.g[i]).map(([r,k])=>`<span>${icon(r)}${k}</span>`).join('')}</div>`:''}<div class="tags">${NET&&i===ME?'<span class="me">あなた</span>':''}${offNow(i)?'<span class="off">接続待ち</span>':''}${G.lr===i?'<span>最長路</span>':''}${G.la===i?'<span>騎士王</span>':''}</div></div>`);pl.innerHTML=PO.map(i=>cards[i]).join('');
+  const cards=P.map((p,i)=>`<div class="pc ${G.cur===i&&G.phase!=='over'?'cur':''}${vpd[i]&&Date.now()-vpd[i].at<1800?(vpd[i].d>0?' vup':' vdn'):''}" data-i="${i}" style="--pc:${p.color}">${G.first!=null?`<span class="ordb">${G.cur===i&&G.phase!=="over"?"▶ ":""}${(i-G.first+4)%4+1}番</span>`:""}<div class="pn">${p.cpu?pFace(i,"face"):`<i class="sw" style="background:${p.color}"></i>`}<span class="pnm">${p.name}</span>${p.cpu?`<span class="lvb">Lv${p.lv}</span>`:""}${p.cpu?`<i class="sw sd" style="background:${p.color}"></i>`:""}</div><div class="pv" data-h="">${vp(i,i!==ME)}<small>点</small>${vpd[i]&&Date.now()-vpd[i].at<1800?`<em class="vpb ${vpd[i].d>0?'up':'dn'}" style="animation-delay:-${Date.now()-vpd[i].at}ms">${vpd[i].d>0?'+':'−'}${Math.abs(vpd[i].d)}</em>`:''}<span class="bar"><i style="width:${Math.min(100,vp(i,i!==ME)*10)}%;background:${p.color}"></i></span></div><div class="ps">手札${cnt(p)}・発展${p.dev.length}</div><div class="ps">騎士${p.knights}・道${roadLen(i)}</div><div class="mini"><span>手札<b>${cnt(p)}</b></span><span>発展<b>${p.dev.length}</b></span></div>${REVEAL&&!NET&&p.cpu?`<div class="hand">${R.map(r=>`<span><i class="sw" style="background:${RC[r]}"></i>${p.res[r]}</span>`).join('')}</div>${p.dev.length?`<div class="ps dv">${p.dev.map(d=>DN[d.t]).join('・')}</div>`:''}`:''}${G.lastProd&&G.dice&&G.lastProd.key===G.turnNo+':'+G.dice.join()&&Object.keys(G.lastProd.g[i]||{}).length&&Date.now()-(G.lastProdAt||0)<4000?`<div class="gainb">${Object.entries(G.lastProd.g[i]).map(([r,k])=>`<span>${icon(r)}${k}</span>`).join('')}</div>`:''}<div class="tags">${NET&&i===ME?'<span class="me">あなた</span>':''}${offNow(i)?'<span class="off">接続待ち</span>':''}${G.lr===i?'<span>最長路</span>':''}${G.la===i?'<span>騎士王</span>':''}</div></div>`);pl.innerHTML=PO.map(i=>cards[i]).join('');
   if(Object.keys(old).length&&!CATCH())pl.querySelectorAll('.pc').forEach(c=>{const a=old[c.dataset.i],b=c.getBoundingClientRect();if(a&&(a.left!==b.left||a.top!==b.top))try{c.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.3,.7,.2,1)'})}catch(e){}});
   pl.dataset.k=key}
   const p=P[ME],my=G.phase==='main'&&G.cur===ME&&TW===ME&&!INF&&!G.offer&&!pend&&G.mode!=='robber',r=G.rolled,fr=G.mode==='free';
@@ -1399,15 +1406,17 @@ function render(){
   else if(NET&&G.phase==='main'&&[0,1,2,3].some(i=>i!==ME&&!P[i].cpu&&WT.some(w=>w.g===GEN&&w.p({s:i,k:'discard'}))))s=`${[0,1,2,3].filter(i=>i!==ME&&!P[i].cpu&&WT.some(w=>w.g===GEN&&w.p({s:i,k:'discard'}))).map(i=>P[i].name).join('・')}が捨てるカードを選んでいます…`;
   else if(WAIT&&P[WAIT.s]&&!P[WAIT.s].cpu)s=`${P[WAIT.s].name}の${({setupV:'配置',setupE:'配置',discard:'捨て札選び',robber:'盗賊の移動',victim:'奪う相手選び',offerResp:'交換の返事'})[WAIT.k]||'操作'}を待っています…${offNow(WAIT.s)?'（接続待ち）':''}`;
   else if(G.offer)s=G.offer.pi===ME?'交換の返事を待っています…':`${P[G.offer.pi].name}が交換を提案中…`;
-  else if(G.cur!==ME)s=`${c.name}の番：${(logs[0]||'').replace(/<[^>]+>/g,'')}`;
+  else if(G.cur!==ME)s=`${(logs[0]||'').replace(/<[^>]+>/g,'')}`;
   else if(fr)s=`無料の道：あと${G.free}本（タップで建設）`;
   else if(G.mode==='road')s='道を置く場所をタップ';
   else if(G.mode==='settle')s='開拓地を置く場所をタップ';
   else if(G.mode==='city')s='都市にする開拓地をタップ';
-  else if(!r)s='あなたの番：サイコロを振ろう';
+  else if(!r)s='サイコロを振ろう';
   else s='建設や交易が済んだら「ターン終了」';
   const nt=G.note&&Date.now()-G.note.at<4000&&G.cur===ME&&G.phase==='main';if(nt)s=G.note.m;
   $('st').textContent=s;
+  {const tp=$('turnp'),on=G.phase!=='over'&&P[G.cur];tp.hidden=!on;if(on){const c=P[G.cur],h=`${c.cpu?pFace(G.cur,'face'):''}${G.cur===ME?'あなた':esc(c.name)}の番`;tp.style.setProperty('--pc',c.color);tp.classList.toggle('lt',c.color==='#f4f4f4');if(tp.innerHTML!==h)tp.innerHTML=h}}
+  $('pl').classList.toggle('turn',G.phase!=='over');
   {const myT=G.phase==='main'&&G.cur===ME&&TW===ME&&!INF;const cx=myT&&((['road','settle','city'].includes(G.mode)&&!pend)||(pend&&pend.kind==='robber'&&G.cancelable==='knight')||(G.mode==='free'&&G.free===2&&G.freeCard));$('stX').hidden=!cx;}$('st').parentNode.classList.toggle('warn',!!nt);
   {const bd=$('bdice');if(bd){const tot=G.dice?G.dice[0]+G.dice[1]:0,key=G.dice?G.turnNo+':'+G.dice.join():'';
     if(!G.dice||CATCH()){bd.hidden=true;bd.dataset.k=CATCH()&&G.dice?G.turnNo+':'+G.dice.join():''}
