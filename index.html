@@ -281,9 +281,9 @@ header #new{display:none}
 .wwin .wname{font-size:28px;font-weight:900;color:#3a2600;line-height:1.15}.wwin .wttl{font-size:17px;font-weight:800;color:#7a4a10}.wwin .wpt{display:inline-block;margin-top:4px;background:var(--pc);color:#fff;text-shadow:0 1px 2px #0008;border-radius:10px;padding:0 10px;font-weight:900;font-size:16px}
 @keyframes wpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 .pslot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
-.ps{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:92px;border:3px dashed #c9b48a;border-radius:14px;background:#fffaf0;color:var(--ink)}
-.ps small{font-size:12px;font-weight:800;color:#8a6a40}.ps .q{font-size:30px;font-weight:900;color:#c9b48a}.ps svg{width:46px;height:38px}.ps b{font-size:15px}
-.ps.on{border-style:solid;border-color:#5aa65a;background:#eaf7ea}.ps:disabled{opacity:1}
+.pslt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:92px;border:3px dashed #c9b48a;border-radius:14px;background:#fffaf0;color:var(--ink)}
+.pslt small{font-size:12px;font-weight:800;color:#8a6a40}.pslt .q{font-size:30px;font-weight:900;color:#c9b48a}.pslt svg{width:46px;height:38px}.pslt b{font-size:15px}
+.pslt.on{border-style:solid;border-color:#5aa65a;background:#eaf7ea}.pslt:disabled{opacity:1}
 .pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}.pgrid button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;min-height:0;border-radius:12px;background:#fff;border:2px solid var(--line);color:var(--ink)}
 .pgrid svg{width:34px;height:28px}.pgrid b{font-size:12px}.pgrid small{font-size:10px;opacity:.7;font-weight:700}.pgrid button:disabled{opacity:.35}
 .rmt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0 4px;text-align:start}
@@ -359,6 +359,7 @@ details ul{padding-left:18px;margin:6px 0 0}
 </div>
 <div class="more" id="more">
 <div class="sheethead"><b>カード・記録・設定</b><button id="sheetClose">閉じる</button></div>
+<div class="ptabs"><button data-pt="game" class="on">ゲームの状況</button><button data-pt="cfg">設定・ルール</button></div>
 <section id="secBonus"><h2>2点ボーナスの進み具合</h2><div id="bonus"></div></section>
 <section id="secDev"><h2>発展カード</h2><div id="dev"></div></section>
 <section id="secUsed"><h2>使われた発展カード</h2><div id="usedSum"></div><ul id="used"></ul>
@@ -455,7 +456,22 @@ details ul{padding-left:18px;margin:6px 0 0}
   .more{flex:1;min-height:0;overflow:auto;display:grid;gap:14px;align-content:start;padding-right:4px}
   .acts .mob{display:none!important}
   .acts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  header{display:flex;align-items:baseline;gap:12px}h1{font-size:clamp(22px,2vw,30px)}h1 small{display:inline}
+  .board{position:relative}
+  .more{display:flex!important;flex-direction:column;gap:10px;overflow:hidden!important}
+  .more .ptabs{display:flex;gap:6px;flex:none}.ptabs button{flex:1;min-height:36px;padding:4px;font-size:13px;font-weight:800;border-radius:10px;background:#f2ece0;color:#8a6a40;border:2px solid transparent}
+  .ptabs button.on{background:#fff;color:var(--ink);border-color:var(--line)}
+  .more:not([data-pt=cfg]) .cfg,.more:not([data-pt=cfg])>details{display:none}
+  .more[data-pt=cfg] #secBonus,.more[data-pt=cfg] #secDev,.more[data-pt=cfg] #secUsed,.more[data-pt=cfg] #secLog{display:none}
+  .more[data-pt=cfg]{overflow:auto!important}
+  #secLog{flex:1;min-height:90px;display:flex;flex-direction:column}#secLog #log{flex:1;min-height:0;max-height:none!important;overflow:auto;margin:0}
+  #secBonus,#secDev,#secUsed{flex:none}.more h2{margin:0 0 4px;font-size:13px}
+  .bn{padding:5px 9px;margin-bottom:4px}.bn small{font-size:11.5px;margin-top:2px;line-height:1.35}
+  #secUsed .ref,#secUsed #used{display:none}
+  #secUsed .ut th svg{width:18px;height:16px}#secUsed .ut th span{font-size:10px}#secUsed .ut td,#secUsed .ut th{padding:1px 2px;font-size:12px}
+  #secDev h2+div{font-size:12px}#bonus .bn small{display:none}
 }
+.ptabs{display:none}
 @media(max-width:879px) and (max-height:760px) and (orientation:portrait){
   header{display:none}
   .board.d3 #bd{width:min(100%,calc((100dvh - var(--dockH,190px) - 200px) * 1.2));min-width:200px}
@@ -1234,7 +1250,7 @@ function plentyUI(){return new Promise(res=>{const m=$('modal'),sel=[];
   const left=r=>bank(r)-sel.filter(x=>x===r).length;
   const draw=()=>{const full=sel.length>=2||R.every(r=>left(r)<1);
     m.innerHTML=`<div class="box"><h3>収穫：好きな資源を2枚もらう</h3><p class="note">同じ資源を2枚選んでもOK。選んだ枠をタップすると取り消せます</p>
-    <div class="pslot">${[0,1].map(k=>`<button class="ps${sel[k]?' on':''}" data-rm="${k}" ${sel[k]?'':'disabled'}><small>${k+1}枚目</small>${sel[k]?`${icon(sel[k])}<b>${RN[sel[k]]}</b>`:`<span class="q">？</span>`}</button>`).join('')}</div>
+    <div class="pslot">${[0,1].map(k=>`<button class="pslt${sel[k]?' on':''}" data-rm="${k}" ${sel[k]?'':'disabled'}><small>${k+1}枚目</small>${sel[k]?`${icon(sel[k])}<b>${RN[sel[k]]}</b>`:`<span class="q">？</span>`}</button>`).join('')}</div>
     <div class="pgrid">${R.map(r=>`<button data-r="${r}" ${sel.length>=2||left(r)<1?'disabled':''}>${icon(r)}<b>${RN[r]}</b><small>銀行 ${left(r)}</small></button>`).join('')}</div>
     <button class="go" data-ok ${full?'':'disabled'}>${sel.length===2?'この2枚をもらう':sel.length===1&&full?'この1枚をもらう（銀行に残りなし）':`あと${2-sel.length}枚選んでください`}</button><button class="close" data-x>やめる（カードは使わない）</button></div>`};
   draw();m.hidden=false;
@@ -1659,7 +1675,8 @@ function showPlayer(i){
   const m=$('modal');m.innerHTML=`<div class="box">${body}</div>`;m.hidden=false;m.onclick=e=>{if(e.target.closest('[data-cpu]')){m.hidden=true;m.onclick=null;hostCpu(i);return}if(e.target.closest('[data-rv]')){setReveal(!REVEAL);showPlayer(i);return}if(e.target.closest('[data-x]')||e.target===m){m.hidden=true;m.onclick=null}};
 }
 $('pl').onclick=e=>{const c=e.target.closest('.pc');if(!c||!$('modal').hidden)return;showPlayer(+c.dataset.i)};
-$('bCards').onclick=()=>sheet(true,'secBonus');$('bMenu').onclick=()=>sheet(true,'secLog');$('sheetClose').onclick=()=>sheet(false);$('scrim').onclick=()=>sheet(false);
+$('bCards').onclick=()=>sheet(true,'secBonus');$('bMenu').onclick=()=>sheet(true,'secLog');$('sheetClose').onclick=()=>sheet(false);
+document.querySelector('.ptabs').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;$('more').dataset.pt=b.dataset.pt;document.querySelectorAll('.ptabs button').forEach(x=>x.classList.toggle('on',x===b))};$('scrim').onclick=()=>sheet(false);
 $('bHome').onclick=()=>$('new').onclick();
 $('bRes').onclick=()=>{if(G&&G.phase==='over')showWin(true)};
 $('stX').onclick=()=>{
@@ -1914,7 +1931,12 @@ document.addEventListener('visibilitychange',()=>{const N=NET;if(document.hidden
 
 /* size the board from the real visible height (in-app browsers report 100dvh larger than what is visible) */
 function fitBoard(){try{const bd=$('bd'),de=document.documentElement,vh=Math.round(window.visualViewport?visualViewport.height:innerHeight);de.style.setProperty('--vh',vh+'px');
-  const VB0='-258 -248 516 496';if(!matchMedia('(max-width:879px)').matches||matchMedia('(orientation:landscape) and (max-height:560px)').matches){bd.style.width='';bd.style.removeProperty('--tilt');if(bd.getAttribute('viewBox')!==VB0)bd.setAttribute('viewBox',VB0);return}
+  const VB0='-258 -248 516 496';
+  if(matchMedia('(min-width:880px) and (min-height:561px)').matches){if(bd.getAttribute('viewBox')!==VB0)bd.setAttribute('viewBox',VB0);bd.style.removeProperty('--tilt');
+    const box=$('board'),br=box.getBoundingClientRect(),maxW=Math.floor(br.width);
+    const fits=w=>{bd.style.width=w+'px';const r=bd.getBoundingClientRect();return r.bottom<=br.bottom+2&&r.top>=br.top-2};
+    if(fits(maxW))return;let lo=240,hi=maxW;for(let n=0;n<10&&hi-lo>2;n++){const m=Math.round((lo+hi)/2);if(fits(m))lo=m;else hi=m}bd.style.width=lo+'px';return}
+  if(!matchMedia('(max-width:879px)').matches||matchMedia('(orientation:landscape) and (max-height:560px)').matches){bd.style.width='';bd.style.removeProperty('--tilt');if(bd.getAttribute('viewBox')!==VB0)bd.setAttribute('viewBox',VB0);return}
   if(bd.getAttribute('viewBox')!=='-260 -242 520 484')bd.setAttribute('viewBox','-260 -242 520 484');
   const dock=$('dock').offsetHeight,lim=vh-dock-8,maxW=Math.min($('board').clientWidth||innerWidth,innerWidth-8),stb=document.querySelector('.stbar');
   const fits=w=>{bd.style.width=w+'px';return stb.getBoundingClientRect().bottom<=lim};
