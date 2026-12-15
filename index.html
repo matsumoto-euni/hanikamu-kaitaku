@@ -66,6 +66,7 @@ h1 small{display:block;font-size:14px;font-weight:500;opacity:.8;margin-top:6px}
 .hand{display:flex;flex-wrap:wrap;gap:2px 7px;margin-top:3px;font-weight:800;font-size:13px}.hand span{display:flex;align-items:center;gap:2px}.hand .sw{width:10px;height:10px}
 @media(max-width:560px){#pl{grid-template-columns:repeat(2,minmax(0,1fr))}.pc{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}.pn,.tags{grid-column:1/-1}.pv{grid-row:span 2}.ps{white-space:nowrap}.tags:empty{display:none}}
 .tags span{display:inline-block;background:var(--coral);border-radius:6px;padding:0 5px;margin:3px 3px 0 0;font-size:13px;font-weight:800}
+@media(min-width:561px){.pc .tags{display:block;height:21px;overflow:hidden;white-space:nowrap}}
 .board{border-radius:22px}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(91deg,#0000 0 22px,#00000014 22px 23px,#0000 23px 51px,#ffffff08 51px 53px);}
 #bd{border-radius:22px;box-shadow:0 14px 26px #000a}
@@ -188,7 +189,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 [data-v],[data-e]{cursor:pointer}
 @keyframes pu{from{opacity:.4}to{opacity:1}}
 .stbar.warn{background:#7a2414;box-shadow:inset 0 0 0 2px #ff8a6e}
-.stbar{display:flex;align-items:center;gap:10px;background:#00000038;border-radius:14px;padding:8px 12px;min-height:54px;font-weight:800}
+.stbar{display:flex;align-items:center;gap:10px;background:#00000038;border-radius:14px;padding:8px 12px;min-height:54px;height:54px;font-weight:800;overflow:hidden;box-sizing:border-box}
+#st{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+.stbar>*:not(#st){flex:none}
 #dice{display:flex;align-items:center;gap:5px;flex:none}
 .die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;width:36px;height:36px;padding:4px;background:linear-gradient(145deg,#fff,#e6e1d6);border-radius:9px;box-shadow:0 3px 0 #b9b2a3,0 5px 8px #0006}
 .die i{width:6.5px;height:6.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#555,#111)}
@@ -407,7 +410,8 @@ details ul{padding-left:18px;margin:6px 0 0}
   #new{min-height:38px;padding:0 12px;font-size:14px}
   #pl{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px}
   .pc{display:block!important;padding:6px 6px 4px;font-size:13px}
-  .pc .ps,.pc .tags:empty{display:none}
+  .pc .ps{display:none}.pc .tags{height:19px;overflow:hidden;white-space:nowrap}
+.pc .tags:empty{display:block}
   .pc .pn{font-size:13px;gap:3px}.pc .pn .face{width:20px;height:20px;margin:-2px -1px}.pnm{font-size:12.5px;letter-spacing:-.02em}.pc .pv{font-size:20px;display:flex;align-items:baseline;gap:2px;flex-wrap:wrap}
   .pc .pv::after{content:none}
   .pc .mini{display:flex;justify-content:space-between;gap:2px;font-size:11.5px;opacity:.9;line-height:1.2;margin-top:2px;white-space:nowrap}.mini b{font-size:13px;margin-left:2px}.mini span{display:flex;align-items:baseline}
@@ -420,7 +424,7 @@ details ul{padding-left:18px;margin:6px 0 0}
   .board{flex:1;display:flex;align-items:center;justify-content:center}
   .board{display:flex;justify-content:center;background:none;box-shadow:none;border-radius:0;overflow:visible}
   #bd{border-radius:20px;box-shadow:0 12px 30px #0007}
-  .stbar{min-height:44px;padding:5px 10px;font-size:14px}
+  .stbar{min-height:46px;height:46px;padding:4px 10px;font-size:13px}
   .cube3{--s:30px}
   #dice b{font-size:20px}
   .side{background:none;padding:0;border-radius:0;display:block}
@@ -488,7 +492,7 @@ details ul{padding-left:18px;margin:6px 0 0}
   .play{display:contents!important;min-height:0}
   .board{flex:none}
   #pl{grid-column:2;grid-row:1}
-  .stbar{grid-column:2;grid-row:2;min-height:40px}
+  .stbar{grid-column:2;grid-row:2;min-height:42px;height:42px;font-size:12.5px}
   .side{grid-column:2;grid-row:3;align-self:stretch;overflow:auto}
   .dock{position:static;border-radius:14px;box-shadow:none;padding:6px}
   .more{left:auto;width:min(440px,60vw);max-height:100dvh;border-radius:18px 0 0 0}
@@ -1441,6 +1445,9 @@ function piece(V,c){
   if(!V.city)return`<ellipse cx="${f1(x+3)}" cy="${f1(y+8)}" rx="11" ry="3.2" fill="#0006"/><path d="M${f1(x-8)} ${f1(y+7.5)}H${f1(x+8)}V${f1(y-1)}L${f1(x)} ${f1(y-10)}L${f1(x-8)} ${f1(y-1)}Z" fill="${c}" stroke="#1c1612" stroke-width="1.8" stroke-linejoin="round"/><path d="M${f1(x)} ${f1(y-10)}L${f1(x+8)} ${f1(y-1)}V${f1(y+7.5)}H${f1(x)}Z" fill="#00000038"/><path d="M${f1(x-9.5)} ${f1(y)}L${f1(x)} ${f1(y-11)}L${f1(x+9.5)} ${f1(y)}" fill="none" stroke="#1c1612" stroke-width="2.6" stroke-linejoin="round"/><rect x="${f1(x-2)}" y="${f1(y+2)}" width="4" height="5.5" fill="#1c1612" opacity=".7"/>`;
   return`<ellipse cx="${f1(x+4)}" cy="${f1(y+9.5)}" rx="15" ry="3.8" fill="#0006"/><path d="M${f1(x-13)} ${f1(y+9)}H${f1(x+13)}V${f1(y-2)}H${f1(x+3)}V${f1(y-7)}L${f1(x-5)} ${f1(y-16)}L${f1(x-13)} ${f1(y-7)}Z" fill="${c}" stroke="#1c1612" stroke-width="1.8" stroke-linejoin="round"/><path d="M${f1(x-5)} ${f1(y-16)}L${f1(x+3)} ${f1(y-7)}V${f1(y+9)}H${f1(x-5)}Z" fill="#00000033"/><path d="M${f1(x+3)} ${f1(y-2)}H${f1(x+13)}V${f1(y+9)}H${f1(x+8)}Z" fill="#00000026"/><path d="M${f1(x-14.5)} ${f1(y-6)}L${f1(x-5)} ${f1(y-17.5)}L${f1(x+4.5)} ${f1(y-6)}" fill="none" stroke="#1c1612" stroke-width="2.6" stroke-linejoin="round"/><rect x="${f1(x-8)}" y="${f1(y-3)}" width="3" height="3.5" fill="#ffe7a0" stroke="#1c1612" stroke-width=".6"/><rect x="${f1(x+6)}" y="${f1(y+2)}" width="3" height="3" fill="#ffe7a0" stroke="#1c1612" stroke-width=".6"/>`;
 }
+/* skip DOM rewrites when the markup did not change (avoids needless re-layout and repaint) */
+{const D=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');['dy','res','dev','dice','log','bonus','usedSum','used','devRef','pl'].forEach(id=>{const el=document.getElementById(id);if(!el)return;
+  Object.defineProperty(el,'innerHTML',{configurable:true,get(){return D.get.call(this)},set(h){h=String(h);if(this.__h===h)return;this.__h=h;D.set.call(this,h)}})})}
 function drawBoard(){
   const o=[];
   const now=Date.now(),an=k=>{const t=PLC[k];return t&&now-t<900?now-t:-1};
@@ -1657,7 +1664,7 @@ $('oppSlots').onclick=async e=>{const b=e.target.closest('.slot');if(!b)return;c
 document.querySelector('.presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;CFG.opp=PRESET[b.dataset.p].slice();saveCfg();drawOpp()};
 drawOpp();
 const drawCfg=()=>document.querySelectorAll('.seg').forEach(g=>{const k=g.dataset.k,cur=typeof CFG[k]==='boolean'?(CFG[k]?'1':'0'):CFG[k];g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur))});
-document.querySelector('.cfg').onclick=e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.closest('.seg').dataset.k;CFG[k]=typeof CFG[k]==='boolean'?b.dataset.v==='1':b.dataset.v;saveCfg();drawCfg();if(k==='bgm')bgmApply();if(k==='view')drawStatic();$('board').classList.toggle('calm',!CFG.amb);if(G)render()};drawCfg();
+document.querySelector('.cfg').onclick=e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.closest('.seg').dataset.k;CFG[k]=typeof CFG[k]==='boolean'?b.dataset.v==='1':b.dataset.v;saveCfg();drawCfg();if(k==='bgm')bgmApply();if(k==='view'){drawStatic();setTimeout(()=>fitBoard(true),0)}$('board').classList.toggle('calm',!CFG.amb);if(G)render()};drawCfg();
 const sheet=(open,to)=>{$('more').classList.toggle('open',open);$('scrim').hidden=!open;if(open&&to){const el=$(to);$('more').scrollTop=to==='secBonus'?0:el.offsetTop-60}};
 function showPlayer(i){
   const p=P[i],me=i===ME,K=P.map(q=>q.knights),L=P.map((_,j)=>roadLen(j));
@@ -1930,7 +1937,10 @@ document.addEventListener('visibilitychange',()=>{const N=NET;if(document.hidden
   if(!N.host&&!(N.conn&&N.conn.open)){clearTimeout(N.retryT);N.retryT=0;if(N.peer.open)gConnect(N);else gRetry(N)}});
 
 /* size the board from the real visible height (in-app browsers report 100dvh larger than what is visible) */
-function fitBoard(){try{const bd=$('bd'),de=document.documentElement,vh=Math.round(window.visualViewport?visualViewport.height:innerHeight);de.style.setProperty('--vh',vh+'px');
+let FITKEY='';
+function fitBoard(force){try{const bd=$('bd'),de=document.documentElement,vh=Math.round(window.visualViewport?visualViewport.height:innerHeight);
+  const key=[vh,innerWidth,$('dock').offsetHeight,$('pl').offsetHeight,document.querySelector('.stbar').offsetHeight,$('board').classList.contains('d3'),!$('title').hidden].join('|');
+  if(!force&&key===FITKEY)return;FITKEY=key;de.style.setProperty('--vh',vh+'px');
   const VB0='-258 -248 516 496';
   if(matchMedia('(min-width:880px) and (min-height:561px)').matches){if(bd.getAttribute('viewBox')!==VB0)bd.setAttribute('viewBox',VB0);bd.style.removeProperty('--tilt');
     const box=$('board'),br=box.getBoundingClientRect(),maxW=Math.floor(br.width);
