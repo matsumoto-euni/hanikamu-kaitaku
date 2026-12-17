@@ -208,7 +208,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 <div id="pl"></div>
 <div class="board" id="board"><button id="bHome" aria-label="ホームに戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.5h4.5V14h3v5.5H18V10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span>ホーム</span></button><div id="banner" aria-live="polite"></div><div id="bdice" aria-live="polite"></div><div id="pop" aria-live="polite"></div><div class="stage"><svg id="bd" viewBox="-258 -248 516 496" role="img" aria-label="ゲーム盤"><g id="sb"></g><g id="dy"></g><g id="rob" pointer-events="none"><g id="robi"></g></g></svg></div></div>
 <div id="reveal" hidden></div>
-<div class="stbar"><span id="dice"></span><span id="turnp" hidden></span><span id="st">島をつくっています…</span><button id="stX" hidden>やめる</button><button id="bRes" hidden>結果を見る</button></div>
+<div class="stbar"><span id="dice"></span><span id="turnp" hidden></span><span id="st">島をつくっています…</span><button id="stU" hidden>↶ 戻す</button><button id="stX" hidden>やめる</button><button id="bRes" hidden>結果を見る</button></div>
 </main>
 <style>
 .side{background:var(--sand);color:var(--ink);border-radius:18px;padding:14px;display:grid;gap:14px}
@@ -238,6 +238,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 header #new{display:none}
 #stX{margin-left:auto;flex:none;background:#fff;color:var(--ink);font-weight:800;padding:0 14px;min-height:40px;border:2px solid #ffd166}
 #stX[hidden]{display:none}
+#stU{margin-left:auto;flex:none;background:#fff;color:var(--ink);font-weight:800;padding:0 10px;min-height:40px;border:2px solid #9ad;font-size:13.5px;white-space:nowrap}#stU[hidden]{display:none}
+@media(max-width:560px){#stU .lng{display:none}#stU{padding:0 8px;min-height:36px}.stbar.two #turnp{display:none}.stbar.two #stX{padding:0 8px;min-height:36px;font-size:13px}}#stU:not([hidden])+#stX{margin-left:6px}
 #bRes{margin-left:auto;flex:none;background:#ffd166;color:#3a2600;font-weight:800;padding:0 12px;min-height:40px;border:0}#bRes[hidden]{display:none}
 .gainb{position:absolute;left:4px;right:4px;bottom:-14px;display:flex;justify-content:center;gap:3px;z-index:3;animation:popin2 .5s cubic-bezier(.3,1.6,.5,1) both}
 .gainb span{display:flex;align-items:center;gap:1px;background:#2f8f4e;color:#fff;font-weight:800;font-size:12px;border-radius:8px;padding:1px 4px 1px 2px;box-shadow:0 2px 6px #0006}.gainb svg{width:20px;height:16px;background:#fffaf0;border-radius:4px}
@@ -1162,7 +1164,7 @@ async function mainLoop(resume){
     G.cur=(G.cur+1)%4;
   }
 }
-const ACTK=new Set(['roll','build','free','freeX','freeDone','buy','dev','bank','offer','end']);
+const ACTK=new Set(['roll','build','free','freeX','freeDone','buy','dev','bank','offer','end','undo']);
 async function humanTurn(pi){
   for(;;){TW=pi;render();
     const e=await take(x=>(x.s===pi&&ACTK.has(x.k))||(x.k==='cpu'&&x.v===pi));TW=-1;
@@ -1176,25 +1178,34 @@ const cleanR=o=>{const z={};R.forEach(r=>{const n=o&&o[r];z[r]=Number.isInteger(
 async function act(pi,e){
   const p=P[pi],v=e.v||{},me=pi===ME;
   switch(e.k){
-  case 'end':if(!G.rolled||G.mode==='robber'||G.mode==='free'&&G.free>0&&p.roads>0&&vRoads(pi,false).length)return false;G.mode=null;G.free=0;G.freeCard=null;return true;
-  case 'roll':if(G.rolled)return false;await doRoll();break;
-  case 'build':{if(!G.rolled||G.mode==='free')return false;const x=v.x;
+  case 'end':if(!G.rolled||G.mode==='robber'||G.mode==='free'&&G.free>0&&p.roads>0&&vRoads(pi,false).length)return false;G.mode=null;G.free=0;G.freeCard=null;G.ub=[];return true;
+  case 'roll':if(G.rolled)return false;G.ub=[];await doRoll();break;
+  case 'build':{if(!G.rolled||G.mode==='free')return false;const x=v.x,snap=mkSnap(p,'build',v.t,x);
     if(v.t==='settle'){if(!(verts[x]&&canSettle(pi,x,false)&&p.settles&&has(p,COST.settle)))return false;pay(p,COST.settle);placeSettle(pi,x);log(`${nm(pi)}が開拓地を建設`)}
     else if(v.t==='city'){if(!(verts[x]&&verts[x].owner===pi&&!verts[x].city&&p.cities&&has(p,COST.city)))return false;pay(p,COST.city);placeCity(pi,x);log(`${nm(pi)}が都市を建設`)}
     else if(v.t==='road'){if(!(edges[x]&&p.roads&&canRoad(pi,x,false)&&has(p,COST.road)))return false;pay(p,COST.road);placeRoad(pi,x);log(`${nm(pi)}が道を建設`)}
     else return false;
-    G.mode=null;SFX.build();break}
-  case 'free':{if(G.mode!=='free'||!(edges[v.x]&&p.roads&&canRoad(pi,v.x,false)))return false;placeRoad(pi,v.x);log(`${nm(pi)}が無料で道を建設`);G.free--;G.freeCard=null;if(!G.free||!p.roads||!vRoads(pi,false).length)G.mode=null;break}
-  case 'freeDone':{if(G.mode!=='free')return false;G.mode=null;G.free=0;G.freeCard=null;log(`${nm(pi)}は街道建設を1本で終えた`);break}
-  case 'freeX':{if(!(G.mode==='free'&&G.freeCard&&G.free===2))return false;const fc=G.freeCard;p.dev.push(fc.card);G.played=(G.played||[]).filter(x=>x!==fc.ent);G.devPlayed=false;G.mode=null;G.free=0;G.freeCard=null;log(`${nm(pi)}が「街道建設」の使用を取り消した`);break}
-  case 'buy':{if(!G.rolled||G.mode==='free'||!G.deck.length||!has(p,COST.dev))return false;buyDev(pi);if(me){SFX.build();revealCard(p.dev[p.dev.length-1].t)}break}
-  case 'dev':{const d=p.dev[v.i];if(!d||d.t==='vp'||G.devPlayed||d.turn>=G.turnNo||G.mode==='free'||!devOk(pi,d.t,v.pre))return false;await playDev(pi,v.i,v.pre);break}
-  case 'bank':{if(!G.rolled||!R.includes(v.give)||!R.includes(v.get)||v.give===v.get)return false;const k=rate(pi,v.give);if(p.res[v.give]<k||bank(v.get)<1)return false;
+    pushSnap(snap);G.mode=null;SFX.build();break}
+  case 'free':{if(G.mode!=='free'||!(edges[v.x]&&p.roads&&canRoad(pi,v.x,false)))return false;pushSnap(mkSnap(p,'free','road',v.x));placeRoad(pi,v.x);log(`${nm(pi)}が無料で道を建設`);G.free--;G.freeCard=null;if(!G.free||!p.roads||!vRoads(pi,false).length)G.mode=null;break}
+  case 'freeDone':{if(G.mode!=='free')return false;G.ub=[];G.mode=null;G.free=0;G.freeCard=null;log(`${nm(pi)}は街道建設を1本で終えた`);break}
+  case 'freeX':{if(!(G.mode==='free'&&G.freeCard&&G.free===2))return false;const fc=G.freeCard;G.ub=[];p.dev.push(fc.card);G.played=(G.played||[]).filter(x=>x!==fc.ent);G.devPlayed=false;G.mode=null;G.free=0;G.freeCard=null;log(`${nm(pi)}が「街道建設」の使用を取り消した`);break}
+  case 'buy':{if(!G.rolled||G.mode==='free'||!G.deck.length||!has(p,COST.dev))return false;G.ub=[];buyDev(pi);if(me){SFX.build();revealCard(p.dev[p.dev.length-1].t)}break}
+  case 'dev':{const d=p.dev[v.i];if(!d||d.t==='vp'||G.devPlayed||d.turn>=G.turnNo||G.mode==='free'||!devOk(pi,d.t,v.pre))return false;G.ub=[];await playDev(pi,v.i,v.pre);break}
+  case 'bank':{if(!G.rolled||!R.includes(v.give)||!R.includes(v.get)||v.give===v.get)return false;const k=rate(pi,v.give);if(p.res[v.give]<k||bank(v.get)<1)return false;G.ub=[];
     p.res[v.give]-=k;p.res[v.get]++;log(`${nm(pi)}が${RN[v.give]}${k}枚を${RN[v.get]}1枚に交換`);if(me){T.msg='交換しました';if(tradeOpen())drawTrade()}break}
-  case 'offer':{if(!G.rolled)return false;await doOffer(pi,v);break}
+  case 'offer':{if(!G.rolled)return false;G.ub=[];await doOffer(pi,v);break}
+  case 'undo':{const u=(G.ub||[]).pop();if(!u||!G.rolled||G.mode==='robber')return false;
+    if(u.t==='road')edges[u.x].owner=null;else if(u.t==='city')verts[u.x].city=false;else verts[u.x].owner=null;
+    delete PLC[(u.t==='road'?'e':'v')+u.x];p.res={...u.res};[p.settles,p.cities,p.roads]=u.n;
+    if(G.lr!==u.lr){G.lr=u.lr;log('最長交易路も元に戻りました')}
+    if(u.fm){[G.mode,G.free,G.freeCard]=u.fm}else G.mode=me&&!CATCH()?u.t:null;
+    log(`${nm(pi)}が${UN[u.t]}を取り消した`);break}
   default:return false}
   after();return false;
 }
+const UN={road:'道',settle:'開拓地',city:'都市'};
+const mkSnap=(p,k,t,x)=>({k,t,x,res:{...p.res},n:[p.settles,p.cities,p.roads],lr:G.lr,fm:k==='free'?[G.mode,G.free,G.freeCard]:null});
+function pushSnap(s){(G.ub=G.ub||[]).push(s);if(G.ub.length>15)G.ub.shift()}
 const tradeOpen=()=>!$('modal').hidden&&!!$('modal').querySelector('.tabs');
 async function doOffer(pi,v){
   const p=P[pi],gv=cleanR(v.gv),wv=cleanR(v.wv),me=pi===ME,sum=o=>R.reduce((a,r)=>a+o[r],0),desc=o=>R.filter(r=>o[r]).map(r=>RN[r]+o[r]).join('・');
@@ -1527,7 +1538,7 @@ function render(){
   $('st').textContent=s;$('bRes').hidden=G.phase!=='over';if(G.phase==='over'){const n=rmReady().length;$('bRes').textContent=NET?(NET.host?(n?`結果・再戦（${n}人 希望）`:'結果・再戦'):(NET.asked?'結果（再戦待ち）':'結果・再戦')):'結果を見る'}
   {const tp=$('turnp'),on=G.phase!=='over'&&P[G.cur];tp.hidden=!on;if(on){const c=P[G.cur],h=`${c.cpu?pFace(G.cur,'face'):''}${G.cur===ME?'あなた':esc(c.name)}の番`;tp.style.setProperty('--pc',c.color);tp.classList.toggle('lt',c.color==='#f4f4f4');if(tp.innerHTML!==h)tp.innerHTML=h}}
   $('pl').classList.toggle('turn',G.phase!=='over');
-  {const myT=G.phase==='main'&&G.cur===ME&&TW===ME&&!INF;const cx=myT&&((['road','settle','city'].includes(G.mode)&&!pend)||(pend&&pend.kind==='robber'&&G.cancelable==='knight')||(G.mode==='free'&&G.free>0));$('stX').hidden=!cx;if(cx)$('stX').textContent=G.mode==='free'?(G.free===2&&G.freeCard?'やめる（カードを戻す）':'1本で終える'):'やめる';}$('st').parentNode.classList.toggle('warn',!!nt);
+  {const myT=G.phase==='main'&&G.cur===ME&&TW===ME&&!INF;const cx=myT&&((['road','settle','city'].includes(G.mode)&&!pend)||(pend&&pend.kind==='robber'&&G.cancelable==='knight')||(G.mode==='free'&&G.free>0));$('stX').hidden=!cx;{const ub=G.ub||[],u=ub[ub.length-1],cu=myT&&G.rolled&&!!u&&!pend&&!G.offer&&G.mode!=='robber';$('stU').hidden=!cu;if(cu)$('stU').innerHTML=`↶ <span class="lng">${UN[u.t]}を</span>戻す`;$('st').parentNode.classList.toggle('two',cu&&cx)}if(cx)$('stX').textContent=G.mode==='free'?(G.free===2&&G.freeCard?'やめる（カードを戻す）':'1本で終える'):'やめる';}$('st').parentNode.classList.toggle('warn',!!nt);
   {const bd=$('bdice');if(bd){const tot=G.dice?G.dice[0]+G.dice[1]:0,key=G.dice?G.turnNo+':'+G.dice.join():'';
     if(!G.dice||CATCH()){bd.hidden=true;bd.dataset.k=CATCH()&&G.dice?G.turnNo+':'+G.dice.join():''}
     else if(bd.dataset.k!==key){bd.dataset.k=key;bd.hidden=false;
@@ -1686,6 +1697,7 @@ $('bCards').onclick=()=>sheet(true,'secBonus');$('bMenu').onclick=()=>sheet(true
 document.querySelector('.ptabs').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;$('more').dataset.pt=b.dataset.pt;document.querySelectorAll('.ptabs button').forEach(x=>x.classList.toggle('on',x===b))};$('scrim').onclick=()=>sheet(false);
 $('bHome').onclick=()=>$('new').onclick();
 $('bRes').onclick=()=>{if(G&&G.phase==='over')showWin(true)};
+$('stU').onclick=()=>{if(!G||G.cur!==ME||TW!==ME||INF||pend||G.offer||!(G.ub&&G.ub.length))return;myEmit('undo')};
 $('stX').onclick=()=>{
   if(pend&&pend.kind==='robber'&&G.cancelable==='knight'){const f=pend;pend=null;f.r(-1);return}
   if(G.mode==='free'&&G.freeCard&&G.free===2){if(TW===ME&&!INF)myEmit('freeX');return}
