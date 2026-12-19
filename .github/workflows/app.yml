@@ -8,17 +8,21 @@ on:
         default: true
   push:
     branches: [main]
-    paths: ["app/**", ".github/workflows/app.yml"]
+    paths: ["index.html", "app/**", ".github/workflows/app.yml"]
 jobs:
   android:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: app } }
+    defaults: { run: { working-directory: app, shell: bash } }
+    env:
+      # 鍵そのものは使う手順の中だけで読む（npm ci など他の手順に渡さない）
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
+      VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 21, cache: gradle }
       - run: npm ci
       - run: python3 mkapp.py
       - run: npx cap sync android
@@ -27,14 +31,28 @@ jobs:
         with:
           name: hanikamu-android-debug
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Google Play 用（署名つき AAB）
+        if: ${{ env.HAS_KEYSTORE == 'true' }}
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          cd android && ./gradlew bundleRelease --no-daemon
+      - if: ${{ env.HAS_KEYSTORE == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hanikamu-android-release-aab
+          path: app/android/app/build/outputs/bundle/release/app-release.aab
   ios:
     runs-on: macos-15
-    defaults: { run: { working-directory: app } }
+    defaults: { run: { working-directory: app, shell: bash } }
     env:
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      HAS_ASC_KEY: ${{ secrets.ASC_KEY_ID != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,10 +66,16 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tail -5
       - name: TestFlightへ送る
-        if: ${{ env.ASC_KEY_ID != '' && (github.event_name != 'workflow_dispatch' || inputs.testflight) }}
+        if: ${{ env.HAS_ASC_KEY == 'true' && (github.event_name != 'workflow_dispatch' || inputs.testflight) }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
           KEY="$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+          trap 'rm -f "$KEY"' EXIT
           printf '%s' "$ASC_KEY_P8" > "$KEY"
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
@@ -60,4 +84,3 @@ jobs:
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" "${AUTH[@]}" archive | tail -15
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist ios/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}" | tail -15
-          rm -f "$KEY"
