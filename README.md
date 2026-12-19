@@ -30,5 +30,10 @@
 | `sw.js` | オフライン用 Service Worker |
 | `manifest.webmanifest` | ホーム画面に追加したときの設定 |
 | `icon-*.png`, `apple-touch-icon.png` | アイコン |
+| `privacy.html` | プライバシーポリシー（ストアの掲載に使う） |
+| `app/` | iPhone 版・Android 版（Capacitor）。`app/mkapp.py` が `index.html` からアプリ用のファイルを作る |
+| `docs/store-release.md` | ストアに出すまでの手順と掲載文の下書き |
 
 更新するときは `index.html` を差し替え、`sw.js` の `CACHE` の版（`hanikamu-v1` など）を上げてください。
+
+アプリ版もこの `index.html` から作ります。`main` に入れると GitHub の「アプリのビルド」が動き、Android のテスト用 APK を作ります。iPhone 版の TestFlight と Google Play 用の AAB は、Secrets を入れると作られます（`docs/store-release.md`）。

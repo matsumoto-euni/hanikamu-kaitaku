@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>プライバシーポリシー｜ハニカム開拓</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#faf6ef;--fg:#2b2118;--sub:#5c4a3a;--line:#e3d6c3;--accent:#8a5630}
+@media (prefers-color-scheme:dark){:root{--bg:#2a1a0e;--fg:#f3e7c9;--sub:#d8c6a6;--line:#4f3826;--accent:#e0b84a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.8 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:40em;margin:0 auto;padding:calc(32px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 64px max(20px,env(safe-area-inset-left))}
+h1{font-size:28px;line-height:1.4;margin:0 0 4px}
+.date{color:var(--sub);font-size:15px;margin:0 0 32px}
+h2{font-size:20px;line-height:1.5;margin:40px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+p,li{margin:0 0 12px}
+ul{padding-left:1.2em;margin:0 0 12px}
+a{color:var(--accent);text-underline-offset:3px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-top:32px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>プライバシーポリシー</h1>
+<p class="date">ハニカム開拓（アプリ版・ウェブ版）／ 2026年12月19日</p>
+
+<p>ハニカム開拓は、アカウント登録なしで遊べるボードゲームです。名前やメールアドレスなどの個人情報を集めることはありません。広告や利用状況の解析も入れていません。</p>
+
+<h2>端末の中に保存するもの</h2>
+<p>次の情報は、遊んでいる端末の中だけに保存します。開発者のサーバーへは送りません。</p>
+<ul>
+<li>設定（CPU の強さや速さなど）</li>
+<li>途中のゲーム（続きから再開するため）</li>
+<li>オンライン対戦で入力したプレイヤー名（次に入力を省くため）</li>
+<li>オンライン対戦の部屋の情報（接続が切れたときに戻るため）</li>
+</ul>
+<p>アプリを削除するか、ブラウザのサイトデータを消すと、これらも消えます。</p>
+
+<h2>オンライン対戦のときの通信</h2>
+<p>オンライン対戦では、参加する端末どうしを直接つないで遊びます。ゲームの進行と、各自が入力したプレイヤー名は、同じ部屋の参加者に送られます。</p>
+<p>端末どうしをつなぐために、次の外部サービスを使います。これらのサービスには、通信のしくみ上、お使いの端末の IP アドレスが伝わります。</p>
+<ul>
+<li><a href="https://peerjs.com/">PeerJS</a> の公開サーバー：部屋コードをもとに、参加者どうしを引き合わせます。</li>
+<li>Google の STUN サーバー：端末どうしが直接つながる経路を調べます。</li>
+<li>PeerJS の中継サーバー：直接つながらないときだけ、暗号化した通信を中継します。</li>
+</ul>
+<p>CPU と遊ぶときは、これらの通信は行いません。</p>
+
+<h2>ウェブ版で使う外部サービス</h2>
+<p>ウェブ版は GitHub Pages で公開しています。表示のために Google Fonts の書体を読み込み、オンライン対戦を始めるときに通信用のプログラムを jsDelivr から読み込みます。アプリ版はこれらを同梱しているため、読み込みません。</p>
+
+<h2>子どもの利用</h2>
+<p>個人情報を集めないため、年齢による制限は設けていません。</p>
+
+<h2>変更</h2>
+<p>内容を変えるときは、このページを更新し、上の日付を改めます。</p>
+
+<h2>お問い合わせ</h2>
+<p><a href="https://github.com/matsumoto-euni/hanikamu-kaitaku/issues">GitHub の Issues</a> からご連絡ください。</p>
+
+<a class="back" href="./">ゲームに戻る</a>
+</main>
+</body>
+</html>

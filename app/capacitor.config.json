@@ -3,6 +3,11 @@
   "appName": "ハニカム開拓",
   "webDir": "www",
   "backgroundColor": "#4a2c17",
-  "ios": { "contentInset": "never" },
-  "android": { "allowMixedContent": false }
+  "ios": {
+    "contentInset": "never"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
 }

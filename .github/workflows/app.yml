@@ -8,11 +8,14 @@ on:
         default: true
   push:
     branches: [main]
-    paths: ["app/**", ".github/workflows/app.yml"]
+    paths: ["index.html", "app/**", ".github/workflows/app.yml"]
 jobs:
   android:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: app } }
+    env:
+      ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,6 +30,22 @@ jobs:
         with:
           name: hanikamu-android-debug
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Google Play 用（署名つき AAB）
+        if: ${{ env.ANDROID_KEYSTORE_B64 != '' }}
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          cd android && ./gradlew bundleRelease --no-daemon
+          rm -f "$ANDROID_KEYSTORE_PATH"
+      - if: ${{ env.ANDROID_KEYSTORE_B64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hanikamu-android-release-aab
+          path: app/android/app/build/outputs/bundle/release/app-release.aab
   ios:
     runs-on: macos-15
     defaults: { run: { working-directory: app } }
